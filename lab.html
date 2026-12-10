@@ -1337,7 +1337,7 @@ const POSES = {
   perch: { flap: 0,    lift: 0,    wrist: 0,    fold: 0,   sweep: 0,    pitch: 0.08,  speed: 1,   tuck: 0,    grip: 1,   look: 0,   perch: 1, rise: 0, lock: 0, hp: 0, twist: 0, streak: 0, wind: 0, dwind: 0, fish: 0, wet: 0, tuckw: 1, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: PERCH_YAW, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 },
   hover: { flap: 1,    lift: 0.15, wrist: 0,    fold: 0,   sweep: 0,    pitch: 0.05, speed: 9,   tuck: 0.25, grip: 0.2, look: 0.6, perch: 0, rise: 0.1, lock: 0, hp: 0, twist: 0, streak: 0, wind: 0, dwind: 0, fish: 0, wet: 0, tuckw: 0, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: 0, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 },
   dive:  { flap: 0.04, lift: 0,    wrist: 0,    fold: 1,   sweep: 0.35, pitch: 2.15, speed: 14,  tuck: 1,    grip: 0.6, look: 0,   perch: 0, rise: -0.07, lock: 0, hp: 0, twist: 0, streak: 0, wind: 0, dwind: 0, fish: 0, wet: 0, tuckw: 0, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: 0, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 },
-  glide: { flap: 0.08, lift: 0.14, wrist: 0.04, fold: 0,   sweep: 0.12, pitch: 0.42, speed: 1.5, tuck: 1,    grip: 0.6, look: 0,   perch: 0, rise: 0.12, lock: 1, hp: -0.58, twist: 0, streak: 0, wind: 1, dwind: 0, fish: 1, wet: 0, tuckw: 0, back: 0, neck: 0, open: 0.20, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: 0, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 }
+  glide: { flap: 0.08, lift: 0.14, wrist: 0.04, fold: 0,   sweep: 0.12, pitch: 0.42, speed: 1.5, tuck: 1,    grip: 0.6, look: 0,   perch: 0, rise: 0.01, lock: 1, hp: -0.58, twist: 0, streak: 0, wind: 1, dwind: 0, fish: 1, wet: 0, tuckw: 0, back: 0, neck: 0, open: 0.20, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: 0, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 }
 };
 
 const TUCK = { d: [0.05, -0.8, -0.6], f: [0, 0.2, -1], sA: 0.75, sB: 0.6, sY: 0.5, sZ: 0.12 };
@@ -1426,11 +1426,11 @@ const SEGMENTS = [
   { id: 'rise',  len: 3.6, keys: RISE_KEYS },
   // Calm transition: 3 full decelerating wingbeat cycles settling smoothly into an upward-directed triumphant glide with fish in beak
   { id: 'glide', len: 3.0, keys: [
-    { t: 0.38, e: 'outCubic',   v: { pitch: 0.26, bank: -0.08, yaw: 0.08, rise: 0.15, lift: -0.82, wrist: 0.22, sweep: -0.10, back: -0.08, flap: 0.08, speed: 6, hp: -0.52, open: 0.20, fish: 1, wind: 0.48, bodyShiver: 0, wingShiver: 0, wet: 0 } },
-    { t: 0.78, e: 'inOutCubic', v: { pitch: 0.30, bank: -0.06, yaw: 0.06, rise: 0.12, lift: 0.84,  wrist: -0.58, sweep: 0.26, back: 0.06, fish: 1, open: 0.20, wind: 0.62 } },
-    { t: 1.20, e: 'outCubic',   v: { pitch: 0.34, bank: -0.04, yaw: 0.04, rise: 0.14, lift: -0.64, wrist: 0.16, sweep: -0.04, back: -0.05, wind: 0.76 } },
-    { t: 1.64, e: 'inOutCubic', v: { pitch: 0.38, bank: -0.02, yaw: 0.02, rise: 0.12, lift: 0.62,  wrist: -0.40, sweep: 0.22, back: 0.04, wind: 0.86 } },
-    { t: 2.06, e: 'outCubic',   v: { pitch: 0.40, bank: 0,     yaw: 0,    rise: 0.13, lift: -0.34, wrist: 0.10, sweep: 0.06, back: -0.02, wind: 0.94 } },
+    { t: 0.38, e: 'outCubic',   v: { pitch: 0.26, bank: -0.08, yaw: 0.08, rise: 0.10, lift: -0.82, wrist: 0.22, sweep: -0.10, back: -0.08, flap: 0.08, speed: 6, hp: -0.52, open: 0.20, fish: 1, wind: 0.48, bodyShiver: 0, wingShiver: 0, wet: 0 } },
+    { t: 0.78, e: 'inOutCubic', v: { pitch: 0.30, bank: -0.06, yaw: 0.06, rise: 0.07, lift: 0.84,  wrist: -0.58, sweep: 0.26, back: 0.06, fish: 1, open: 0.20, wind: 0.62 } },
+    { t: 1.20, e: 'outCubic',   v: { pitch: 0.34, bank: -0.04, yaw: 0.04, rise: 0.06, lift: -0.64, wrist: 0.16, sweep: -0.04, back: -0.05, wind: 0.76 } },
+    { t: 1.64, e: 'inOutCubic', v: { pitch: 0.38, bank: -0.02, yaw: 0.02, rise: 0.03, lift: 0.62,  wrist: -0.40, sweep: 0.22, back: 0.04, wind: 0.86 } },
+    { t: 2.06, e: 'outCubic',   v: { pitch: 0.40, bank: 0,     yaw: 0,    rise: 0.02, lift: -0.34, wrist: 0.10, sweep: 0.06, back: -0.02, wind: 0.94 } },
     { t: 2.60, e: 'inOutCubic', v: POSES.glide }
   ] }
 ];
@@ -1557,40 +1557,83 @@ function updateWind(dt, t){
   updateBeakWind(t, md, amount);
 }
 
-// ---- Sculpted minnow fish (tapered fusiform body, dorsal fin, forked caudal tail) & drops ----
+// ---- Sculpted minnow fish (countershaded body, eyes, gill arc, dorsal/pectoral/ventral fins, forked tail) & drops ----
 function createFishModel(tint = 0xdbe9ef){
   const grp = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: tint, roughness: 0.28, metalness: 0.42, flatShading: true, envMapIntensity: 1.35 });
-  const finMat = new THREE.MeshStandardMaterial({ color: 0xe6a87a, roughness: 0.4, metalness: 0.2, flatShading: true, side: THREE.DoubleSide });
-  // Streamlined fish body: fuller nose/belly (+x), narrower tail peduncle (-x)
-  const bGeo = new THREE.IcosahedronGeometry(1, 1);
+  const baseCol = new THREE.Color(tint);
+  const backCol = new THREE.Color(0x164a63).lerp(baseCol, 0.22);
+  const stripeCol = new THREE.Color(0x3f98ab).lerp(baseCol, 0.35);
+  const bellyCol = baseCol.clone().lerp(new THREE.Color(0xf0f4f5), 0.35);
+  const bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.25, flatShading: true, envMapIntensity: 0.55 });
+  const finMat = new THREE.MeshStandardMaterial({ color: 0xd9733e, roughness: 0.48, metalness: 0.12, flatShading: true, side: THREE.DoubleSide });
+  const tailMat = new THREE.MeshStandardMaterial({ color: 0x2d6c82, roughness: 0.42, metalness: 0.22, flatShading: true, side: THREE.DoubleSide });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x0b1620, roughness: 0.25, metalness: 0.1, flatShading: true });
+
+  // Streamlined countershaded fish body: fuller nose/belly (+x), narrower tail peduncle (-x)
+  const bGeo = new THREE.IcosahedronGeometry(1, 2);
   const bp = bGeo.attributes.position;
+  const cols = new Float32Array(bp.count * 3);
+  const tmpC = new THREE.Color();
   for (let i = 0; i < bp.count; i++){
-    let x = bp.getX(i), y = bp.getY(i), z = bp.getZ(i);
+    const x = bp.getX(i), y = bp.getY(i), z = bp.getZ(i);
     const taper = x < 0 ? 1.0 + x * 0.48 : 1.0 - x * 0.18;
-    bp.setXYZ(i, x * 0.064, y * 0.024 * taper, z * 0.015 * taper);
+    bp.setXYZ(i, x * 0.066, y * 0.025 * taper, z * 0.0155 * taper);
+    // Countershading: dark blue-teal dorsal back -> turquoise lateral stripe -> bright silver belly
+    if (y > 0.24) tmpC.copy(backCol);
+    else if (y > -0.14) tmpC.copy(stripeCol).lerp(bellyCol, (0.24 - y) / 0.38 * 0.45);
+    else tmpC.copy(bellyCol);
+    // Subtle dark gill-plate band near x ~ 0.38
+    if (x > 0.28 && x < 0.46 && Math.abs(y) < 0.55) tmpC.multiplyScalar(0.62);
+    cols[i * 3] = tmpC.r; cols[i * 3 + 1] = tmpC.g; cols[i * 3 + 2] = tmpC.b;
   }
+  bGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
   bGeo.computeVertexNormals();
-  const body = new THREE.Mesh(bGeo, mat);
-  // Dorsal fin
+  const body = new THREE.Mesh(bGeo, bodyMat);
+
+  // Dark glossy eyes on both sides of the head
+  const eyeGeo = new THREE.IcosahedronGeometry(0.0052, 0);
+  for (const sz of [-1, 1]){
+    const eye = new THREE.Mesh(eyeGeo, darkMat);
+    eye.position.set(0.044, 0.0055, sz * 0.0112);
+    grp.add(eye);
+  }
+
+  // Dorsal fin (tall sculpted ridge)
   const dGeo = new THREE.BufferGeometry();
-  dGeo.setAttribute('position', new THREE.Float32BufferAttribute([0.014, 0.018, 0, -0.020, 0.034, 0, -0.026, 0.014, 0], 3));
+  dGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+    0.016, 0.018, 0,  -0.014, 0.039, 0,  -0.026, 0.014, 0,
+    0.016, 0.018, 0,  -0.002, 0.036, 0,  -0.014, 0.039, 0
+  ], 3));
   dGeo.computeVertexNormals();
   const dorsal = new THREE.Mesh(dGeo, finMat);
-  // Forked tail fin (upper & lower lobes) on pivot
+
+  // Paired pectoral side fins
+  const pecGeo = new THREE.BufferGeometry();
+  pecGeo.setAttribute('position', new THREE.Float32BufferAttribute([0.022, -0.006, 0, -0.004, -0.019, 0.016, -0.008, -0.005, 0.004], 3));
+  pecGeo.computeVertexNormals();
+  const pecL = new THREE.Mesh(pecGeo, finMat); pecL.position.z = 0.010;
+  const pecR = new THREE.Mesh(pecGeo, finMat); pecR.scale.z = -1; pecR.position.z = -0.010;
+
+  // Ventral / anal fin underneath
+  const vGeo = new THREE.BufferGeometry();
+  vGeo.setAttribute('position', new THREE.Float32BufferAttribute([-0.010, -0.016, 0, -0.030, -0.026, 0, -0.034, -0.011, 0], 3));
+  vGeo.computeVertexNormals();
+  const ventral = new THREE.Mesh(vGeo, finMat);
+
+  // Forked caudal tail fin (upper & lower lobes) on pivot
   const tailPivot = new THREE.Group();
-  tailPivot.position.x = -0.044;
+  tailPivot.position.x = -0.045;
   const tGeo = new THREE.BufferGeometry();
   tGeo.setAttribute('position', new THREE.Float32BufferAttribute([
-    0, 0.004, 0,  -0.036, 0.026, 0,  -0.022, 0, 0,
-    0, -0.004, 0, -0.022, 0, 0,      -0.036, -0.024, 0,
-    0, 0.004, 0,  -0.022, 0, 0,      0, -0.004, 0
+    0, 0.005, 0,  -0.040, 0.030, 0,  -0.022, 0, 0,
+    0, -0.005, 0, -0.022, 0, 0,      -0.040, -0.028, 0,
+    0, 0.005, 0,  -0.022, 0, 0,      0, -0.005, 0
   ], 3));
   tGeo.computeVertexNormals();
-  const tail = new THREE.Mesh(tGeo, mat);
-  tail.material = mat.clone(); tail.material.side = THREE.DoubleSide;
+  const tail = new THREE.Mesh(tGeo, tailMat);
   tailPivot.add(tail);
-  grp.add(body, tailPivot, dorsal);
+
+  grp.add(body, tailPivot, dorsal, pecL, pecR, ventral);
   grp.userData.tail = tailPivot;
   return grp;
 }
@@ -2288,7 +2331,8 @@ if (_initialSeekT !== null){ targetD = shownD = toD(_initialSeekT); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { updateCellUniform(); resize(); if (_initialSeekT !== null){ targetD = shownD = toD(_initialSeekT); } });
 
 const clock = new THREE.Clock();
-let ambient = 0;
+let ambient = 0, calmFlapNext = -1, calmFlapStart = -1;
+const CALM_FLAP_DUR = 1.35;
 renderer.setAnimationLoop(() => {
   const rawDt = Math.min(clock.getDelta(), 0.05);
   shownD = reduce ? targetD : shownD + (targetD - shownD) * (1 - Math.exp(-rawDt * 5));
@@ -2325,6 +2369,33 @@ renderer.setAnimationLoop(() => {
   for (const g in gaze) gaze[g] += (gazeTo[g] - gaze[g]) * gk;
   if (!reduce) phase += dt * cur.speed;
 
+  // Occasional calm maintenance wingbeats at the very end of Calm (every 9–15s, max 15s)
+  let cFlapA = 0, cFlapB = 0, cFlapSweep = 0, cFlapLift = 0;
+  const atCalmEnd = !reduce && storyT >= T_TOTAL - 0.35;
+  if (atCalmEnd){
+    if (calmFlapNext < 0) calmFlapNext = t + 5.0 + Math.random() * 4.0;
+    if (calmFlapStart < 0 && t >= calmFlapNext) calmFlapStart = t;
+    if (calmFlapStart >= 0){
+      const age = t - calmFlapStart;
+      if (age < CALM_FLAP_DUR){
+        const u = age / CALM_FLAP_DUR;
+        const env = Math.sin(Math.PI * u);
+        const cyc = u * Math.PI * 4.0; // 2 graceful wingbeats
+        const cs = Math.sin(cyc), cds = Math.cos(cyc);
+        cFlapA = env * (0.64 * cs - 0.14);
+        cFlapB = env * ((cds > 0 ? -0.44 * cds : 0.22 * (-cds)) + 0.18 * Math.sin(cyc - 0.8));
+        cFlapSweep = env * 0.18 * cds;
+        cFlapLift = env * (-0.022 * cs);
+      } else {
+        calmFlapStart = -1;
+        calmFlapNext = t + 9.0 + Math.random() * 6.0; // 9..15s (max 15s)
+      }
+    }
+  } else if (storyT < T_TOTAL - 0.45){
+    calmFlapNext = -1;
+    calmFlapStart = -1;
+  }
+
   if (ready){
     // Single fast non-repeating Rise shake (starts earlier at rise+1.56s): driven by storyT, body twists independently FIRST, wings follow 0.11s later
     const shT0 = SEGMENTS[3].start + 1.56;
@@ -2336,13 +2407,13 @@ renderer.setAnimationLoop(() => {
     const s = Math.sin(phase), ds = Math.cos(phase);
     const ambWrist = cur.flap * (ds > 0 ? -0.45 * ds : 0.22 * (-ds));
     const ambSweep = cur.flap * 0.16 * ds;
-    const a = cur.lift + cur.flap * 0.66 * s - cur.fold * 1.25 + wingOsc * 0.30 * cur.wingShiver;
-    const b = (cur.wrist || 0) + ambWrist + cur.flap * 0.28 * Math.sin(phase - 0.85) - cur.fold * 0.55 + wingOsc * 0.42 * cur.wingShiver;
+    const a = cur.lift + cur.flap * 0.66 * s + cFlapA - cur.fold * 1.25 + wingOsc * 0.30 * cur.wingShiver;
+    const b = (cur.wrist || 0) + ambWrist + cFlapB + cur.flap * 0.28 * Math.sin(phase - 0.85) - cur.fold * 0.55 + wingOsc * 0.42 * cur.wingShiver;
     const wCounterY = -bodyOsc * 0.18 * cur.bodyShiver;
-    bones.wingLA.rotation.set(cur.back, -(cur.sweep + ambSweep) + wCounterY, a);
-    bones.wingRA.rotation.set(cur.back,  (cur.sweep + ambSweep) + wCounterY, -a);
-    bones.wingLB.rotation.set(0, -(cur.sweep + ambSweep) * 0.6, b);
-    bones.wingRB.rotation.set(0,  (cur.sweep + ambSweep) * 0.6, -b);
+    bones.wingLA.rotation.set(cur.back, -(cur.sweep + ambSweep + cFlapSweep) + wCounterY, a);
+    bones.wingRA.rotation.set(cur.back,  (cur.sweep + ambSweep + cFlapSweep) + wCounterY, -a);
+    bones.wingLB.rotation.set(0, -(cur.sweep + ambSweep + cFlapSweep) * 0.6, b);
+    bones.wingRB.rotation.set(0,  (cur.sweep + ambSweep + cFlapSweep) * 0.6, -b);
     const T = window.__tuck || TUCK, TD = window.__tuckd || TUCK_DIVE, k = cur.tuckw, kd = cur.tuckd;
     if (TD !== diveBuilt){ buildTuck(TD); qDiveL.copy(qTuckL); qDiveR.copy(qTuckR); diveBuilt = TD; tuckBuilt = null; }
     if (T !== tuckBuilt) buildTuck(T);
@@ -2372,7 +2443,7 @@ renderer.setAnimationLoop(() => {
     bones.tail.scale.set(1 - 0.4 * cur.tailIn, 1, 1);
   }
   const bob = reduce ? 0 : 1 - cur.perch;
-  lift.position.y = cur.rise + bob * (Math.sin(phase) * -0.012 * cur.flap + Math.sin(t * 1.1) * 0.02);
+  lift.position.y = cur.rise + cFlapLift + bob * (Math.sin(phase) * -0.012 * cur.flap + Math.sin(t * 1.1) * 0.02);
   rig.rotation.x = cur.pitch + bob * Math.sin(t * 0.9 + 1) * 0.03;
   rig.rotation.z = bob * Math.sin(t * 0.7) * 0.03;
   const _shBodyOsc = (!reduce && cur.bodyShiver > 0.005) ? Math.sin(Math.max(0, storyT - (SEGMENTS[3].start + 1.56)) * 64) : 0;
