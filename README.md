@@ -1,26 +1,19 @@
-# Halkyon — WebGL ASCII Shader
+# Halkyon — WebGL Living-ASCII Shader
 
-The scroll-driven Halkyon kingfisher Three.js animation rendered through a custom real-time **WebGL ASCII & Textmode Shader** (`EffectComposer` + `ShaderPass`).
+The scroll-driven Halkyon kingfisher Three.js animation rendered through a custom real-time **WebGL Living-ASCII & Flow-Stroke Shader** (`EffectComposer` + `ShaderPass`).
+
+**Live Demo:** https://rakeden.github.io/halkyon-ascii/
 
 ## Features
 
 - **Exact Halkyon scroll choreography**: Watch → Dive → Catch → Rise → Calm, including skeletal wing/beak animation, branch, wind shards, water surface, splash crown, bubbles, fish shoal, prey strike, and exit flare.
-- **Real-time WebGL ASCII / Textmode Shader**:
-  - 3×3 supersampled character cells with unsharp-mask contrast punch & Bayer 2×2 dithering
-  - 16-level monospace density ramp (`· : - ~ + i x s S % # 8 @ ▒ ▓`) rendered from a high-DPI JetBrains Mono glyph atlas
-  - Silhouette edge detection with directional box/line strokes (`─ │ ╱ ╲`)
-  - Subtle tile-fill shading and blueprint hairline grid inspired by *toaster.locust.lol*
+- **High-Detail Flow-Oriented ASCII Shader** *(inspired by `yusen-dev/living-ascii`)*:
+  - Hand-crafted **5×7 pixel-crisp bitmap font** (` .:-+=o*#@`) plus **32 directional flow strokes** (8 angles × 4 tonal weights) packed into a crisp `DataTexture` atlas
+  - Per-cell **2×2 Structure Tensor** orientation & coherence estimation so strokes rotate organically along feathers, wing edges, beak, branch limbs, water ripples, and flying splash arcs
+  - 3×3 supersampled cells with unsharp-mask contrast punch, Bayer 4×4 dithering, and subtractive print/etching shading on light paper themes
   - Procedural ASCII underwater caustics (`≈ ~ ·`) and water-exit starburst (`✦ + ·`)
-- **Curated 1–2 Color Shading + Extra Accents**:
-  - 5 switchable palettes (`1`–`5`): **Cobalt**, **Halcyon**, **Phosphor**, **Riso Paper**, **Orchid**
+- **Light Paper Default + Curated Palettes**:
+  - 5 switchable palettes (`1`–`5`): **Riso Paper** *(Light Default)*, **Botanical** *(Light)*, **Cobalt** *(Dark)*, **Halcyon** *(Dark)*, **Phosphor** *(Dark)*
   - Color mode toggle (`C`): **`+Accents`** (2-tone base + 2–3 scene-driven accent colors), **`2-Tone`** (strict 2-color shading), and **`Chroma`**
-  - Cell resolution toggle (`G`): `7px` / `9px` / `12px`
-  - Instant **`ASCII` / `3D Raw`** comparison toggle (`A`)
-
-## Local Preview
-
-```bash
-python3 -m http.server 8000
-```
-
-Then open `http://localhost:8000`.
+  - Detail resolution toggle (`G`): **`Ultra`** (`4×6px`) / **`Fine`** (`5×7px`, default) / **`Bold`** (`8×11px`)
+  - Instant **`ASCII` / `3D Raw`** comparison toggle (`A`) and dock hide (`H`)

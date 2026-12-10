@@ -9,29 +9,29 @@
 <style>
 /* Layout: copy column on the left, scroll-driven kingfisher rendered through a live WebGL ASCII shader across the viewport. */
 :root{
-  color-scheme: dark;
-  --ink:#071b78;
-  --ink-lift:#0e2eb8;
-  --deep-top:#041a66;
-  --deep-mid:#031247;
-  --deep-bot:#010824;
-  --text:#eef4ff;
-  --muted:#9db4e6;
-  --teal:#66e8ff;
-  --accent:#ff8c42;
-  --word-stroke:rgba(150,205,255,.16);
-  --word-hot-stroke:rgba(255,140,66,.26);
-  --copy-veil:rgba(7,27,120,.82);
-  --copy-veil-mid:rgba(7,27,120,.48);
-  --copy-veil-0:rgba(7,27,120,0);
-  --top-fade:rgba(7,27,120,.94);
-  --top-fade-0:rgba(7,27,120,0);
-  --footer-bg:rgba(5,20,92,.88);
-  --line:rgba(232,243,255,.16);
-  --grid-line:rgba(232,243,255,.045);
-  --cta-text:#0b1120;
-  --dock-bg:rgba(4,15,68,.78);
-  --dock-border:rgba(232,243,255,.2);
+  color-scheme: light;
+  --ink:#f3efe6;
+  --ink-lift:#fbf8f2;
+  --deep-top:#d8e5f0;
+  --deep-mid:#c3d6e8;
+  --deep-bot:#adc5de;
+  --text:#10224d;
+  --muted:#4b5e85;
+  --teal:#166fb2;
+  --accent:#df4324;
+  --word-stroke:rgba(16,38,94,.11);
+  --word-hot-stroke:rgba(223,67,36,.22);
+  --copy-veil:rgba(243,239,230,.88);
+  --copy-veil-mid:rgba(243,239,230,.52);
+  --copy-veil-0:rgba(243,239,230,0);
+  --top-fade:rgba(243,239,230,.95);
+  --top-fade-0:rgba(243,239,230,0);
+  --footer-bg:rgba(236,231,219,.92);
+  --line:rgba(16,34,77,.15);
+  --grid-line:rgba(16,34,77,.045);
+  --cta-text:#fffaf2;
+  --dock-bg:rgba(250,247,240,.86);
+  --dock-border:rgba(16,34,77,.18);
   --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
   --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -237,7 +237,7 @@ html{scrollbar-color:var(--line) var(--ink);scrollbar-width:thin;caret-color:var
   <span class="bar-t"><span id="h-bar"></span></span>
   <span>T <b id="h-t">00.0</b> s</span>
   <span class="opt">Depth <b id="h-depth">0.00</b> m</span>
-  <span class="opt">Shader <b id="h-shader">ASCII · Cobalt</b></span>
+  <span class="opt">Shader <b id="h-shader">ASCII · Riso Paper</b></span>
 </div>
 <div id="status" role="status">Loading the kingfisher…</div>
 
@@ -322,7 +322,7 @@ html{scrollbar-color:var(--line) var(--ink);scrollbar-width:thin;caret-color:var
     <span class="dock-sep" aria-hidden="true"></span>
     <div class="dock-grp" role="group" aria-label="Color system">
       <button class="chip-btn" id="btn-mode" type="button" title="Toggle between 2-color shading and 2–3 extra accent colors (C)">+Accents</button>
-      <button class="chip-btn" id="btn-cell" type="button" title="Cycle ASCII cell resolution (G)">11px</button>
+      <button class="chip-btn" id="btn-cell" type="button" title="Cycle ASCII detail resolution (G)">Fine</button>
       <button class="chip-btn" id="btn-ascii" type="button" aria-pressed="true" title="Compare WebGL ASCII shader vs original 3D (A)">ASCII</button>
     </div>
   </div>
@@ -343,8 +343,50 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SavePass } from 'three/addons/postprocessing/SavePass.js';
 
-// ---- Curated 1–2 tone + accent palettes (CSS UI + WebGL ASCII Shader stay in lockstep) ----
+// ---- Curated 1–2 tone + accent palettes (Light Paper defaults first, plus Botanical & Dark editions) ----
 const PALETTES = [
+  {
+    id: 'riso', name: 'Riso Paper', light: true,
+    // Tactile cotton paper + Prussian blue ink + Riso vermilion, cerulean & ochre accents
+    swatches: ['#f3efe6', '#112b6b', '#df4324', '#167ec2'],
+    css: {
+      '--ink': '#f3efe6', '--ink-lift': '#fbf8f2',
+      '--deep-top': '#d8e5f0', '--deep-mid': '#c3d6e8', '--deep-bot': '#adc5de',
+      '--text': '#10224d', '--muted': '#4b5e85', '--teal': '#166fb2', '--accent': '#df4324',
+      '--word-stroke': 'rgba(16,38,94,.11)', '--word-hot-stroke': 'rgba(223,67,36,.22)',
+      '--copy-veil': 'rgba(243,239,230,.88)', '--copy-veil-mid': 'rgba(243,239,230,.52)', '--copy-veil-0': 'rgba(243,239,230,0)',
+      '--top-fade': 'rgba(243,239,230,.95)', '--top-fade-0': 'rgba(243,239,230,0)',
+      '--footer-bg': 'rgba(236,231,219,.92)', '--line': 'rgba(16,34,77,.15)', '--grid-line': 'rgba(16,34,77,.045)',
+      '--cta-text': '#fffaf2', '--dock-bg': 'rgba(250,247,240,.86)', '--dock-border': 'rgba(16,34,77,.18)'
+    },
+    gl: {
+      bg: '#f3efe6', bgDeep: '#c9d9e8', grid: '#899fc2',
+      tile: '#d5dfed', shadow: '#5f79ad', ink: '#143073', hi: '#081438',
+      accentWarm: '#de3f21', accentCool: '#0f79bd', accentPop: '#bf7911',
+      fog: 0x162438
+    }
+  },
+  {
+    id: 'botanical', name: 'Botanical', light: true,
+    // Warm alabaster paper + deep forest moss ink + living-ascii meadow olive, kingfisher teal & terracotta accents
+    swatches: ['#f4f3ec', '#193b25', '#5d9e24', '#d95a2b'],
+    css: {
+      '--ink': '#f4f3ec', '--ink-lift': '#faf9f3',
+      '--deep-top': '#d4e6e2', '--deep-mid': '#bed8d3', '--deep-bot': '#a6c7c2',
+      '--text': '#142e1d', '--muted': '#4c6654', '--teal': '#1b7f78', '--accent': '#d95a2b',
+      '--word-stroke': 'rgba(25,59,37,.11)', '--word-hot-stroke': 'rgba(217,90,43,.22)',
+      '--copy-veil': 'rgba(244,243,236,.88)', '--copy-veil-mid': 'rgba(244,243,236,.52)', '--copy-veil-0': 'rgba(244,243,236,0)',
+      '--top-fade': 'rgba(244,243,236,.95)', '--top-fade-0': 'rgba(244,243,236,0)',
+      '--footer-bg': 'rgba(235,234,225,.92)', '--line': 'rgba(20,46,29,.15)', '--grid-line': 'rgba(20,46,29,.045)',
+      '--cta-text': '#fbfaf5', '--dock-bg': 'rgba(249,248,242,.88)', '--dock-border': 'rgba(20,46,29,.18)'
+    },
+    gl: {
+      bg: '#f4f3ec', bgDeep: '#c5dcd7', grid: '#849e8a',
+      tile: '#d6e3d3', shadow: '#547d5a', ink: '#1a4228', hi: '#0a1f12',
+      accentWarm: '#d95626', accentCool: '#14827a', accentPop: '#5b9c1f',
+      fog: 0x16291e
+    }
+  },
   {
     id: 'cobalt', name: 'Cobalt', light: false,
     // toaster.locust.lol-inspired blueprint cobalt + ice ink, plus cyan & warm coral accents
@@ -407,52 +449,15 @@ const PALETTES = [
       accentWarm: '#ff6430', accentCool: '#68e3b6', accentPop: '#fff8e3',
       fog: 0x0b0805
     }
-  },
-  {
-    id: 'riso', name: 'Riso Paper', light: true,
-    // Tactile cotton paper + Prussian blue ink + Riso vermilion & cerulean accents
-    swatches: ['#f3efe6', '#132d6b', '#e04224', '#1f87c4'],
-    css: {
-      '--ink': '#f2eee4', '--ink-lift': '#faf7f0',
-      '--deep-top': '#d8e4ef', '--deep-mid': '#c4d6e8', '--deep-bot': '#b0c6df',
-      '--text': '#10224d', '--muted': '#4c5f85', '--teal': '#1a6fb0', '--accent': '#df4324',
-      '--word-stroke': 'rgba(19,45,107,.13)', '--word-hot-stroke': 'rgba(223,67,36,.24)',
-      '--copy-veil': 'rgba(242,238,228,.88)', '--copy-veil-mid': 'rgba(242,238,228,.55)', '--copy-veil-0': 'rgba(242,238,228,0)',
-      '--top-fade': 'rgba(242,238,228,.95)', '--top-fade-0': 'rgba(242,238,228,0)',
-      '--footer-bg': 'rgba(236,231,219,.92)', '--line': 'rgba(16,34,77,.15)', '--grid-line': 'rgba(16,34,77,.05)',
-      '--cta-text': '#fffaf2', '--dock-bg': 'rgba(248,245,238,.86)', '--dock-border': 'rgba(16,34,77,.18)'
-    },
-    gl: {
-      bg: '#f2eee4', bgDeep: '#ccdbe8', grid: '#8aa0c4',
-      tile: '#d6dfed', shadow: '#6d87b8', ink: '#153173', hi: '#091538',
-      accentWarm: '#df4324', accentCool: '#147cb8', accentPop: '#c98212',
-      fog: 0x162438
-    }
-  },
-  {
-    id: 'orchid', name: 'Orchid', light: false,
-    // Deep indigo + pale ice-lavender 2-tone + bioluminescent cyan, magenta & lime accents
-    swatches: ['#090617', '#ded2ff', '#42f5e6', '#f255ff'],
-    css: {
-      '--ink': '#090617', '--ink-lift': '#1a113b',
-      '--deep-top': '#160d42', '--deep-mid': '#0d072b', '--deep-bot': '#050314',
-      '--text': '#f3efff', '--muted': '#a89ec9', '--teal': '#49f2e4', '--accent': '#f05aff',
-      '--word-stroke': 'rgba(182,162,255,.17)', '--word-hot-stroke': 'rgba(240,90,255,.28)',
-      '--copy-veil': 'rgba(9,6,23,.85)', '--copy-veil-mid': 'rgba(9,6,23,.52)', '--copy-veil-0': 'rgba(9,6,23,0)',
-      '--top-fade': 'rgba(9,6,23,.95)', '--top-fade-0': 'rgba(9,6,23,0)',
-      '--footer-bg': 'rgba(9,6,23,.9)', '--line': 'rgba(232,222,255,.16)', '--grid-line': 'rgba(232,222,255,.045)',
-      '--cta-text': '#14051a', '--dock-bg': 'rgba(11,7,28,.82)', '--dock-border': 'rgba(210,192,255,.22)'
-    },
-    gl: {
-      bg: '#090617', bgDeep: '#0d072e', grid: '#5c4b9e',
-      tile: '#261759', shadow: '#6b56b8', ink: '#dcd0ff', hi: '#ffffff',
-      accentWarm: '#f257ff', accentCool: '#42f5e6', accentPop: '#d2ff63',
-      fog: 0x090617
-    }
   }
 ];
 
-const CELL_SIZES = [9, 11, 14];
+// Ultra-fine living-ascii 5x7 detail levels (in CSS px per cell)
+const DETAIL_MODES = [
+  { label: 'Ultra', w: 4, h: 6 },
+  { label: 'Fine',  w: 5, h: 7 },
+  { label: 'Bold',  w: 8, h: 11 }
+];
 const COLOR_MODES = [
   { id: 1, label: '+Accents', desc: '2-Tone + 3 Accents' },
   { id: 0, label: '2-Tone', desc: 'Strict 2-Color Shading' },
@@ -460,72 +465,108 @@ const COLOR_MODES = [
 ];
 
 const asciiState = {
-  palIdx: 0,
-  modeIdx: 0,    // starts in '+Accents' (2-tone base + 2-3 interesting accents)
-  cellIdx: 1,    // 11px crisp Toaster-grade cells
+  palIdx: 0,     // Default: Riso Paper (Light)
+  modeIdx: 0,    // Default: +Accents (2-tone base + 3 curated accents)
+  cellIdx: 1,    // Default: Fine (5x7 living-ascii high-detail cells)
   enabled: true
 };
 
-// ---- Build 1:1 device-pixel-crisp JetBrains Mono Glyph Atlas (same principle as toaster.locust.lol) ----
-// 0..15: tonal density ramp (sparse -> dense)
-// 16..19: directional silhouette strokes (─ │ / \)
-// 20..25: ambient/water/flare glyphs (≈ ~ · ✦ ° +)
-const GLYPH_LIST = [
-  ' ', '·', ':', '-', '~', '+', 'i', 'x', 's', 'S', '%', '#', '8', '&', '@', '▒',
-  '─', '│', '/', '\\',
-  '≈', '~', '·', '✦', '°', '+'
-];
-const glyphCanvas = document.createElement('canvas');
-const glyphCtx = glyphCanvas.getContext('2d');
-let composer = null, bloom = null, asciiPass = null;
-let glyphTex = new THREE.CanvasTexture(glyphCanvas);
-let atlasCellW = 0, atlasCellH = 0;
-function configureGlyphTex(tex){
+// ---- Hand-crafted 5x7 Pixel Bitmap Font + 8-Angle x 4-Weight Directional Flow Strokes ----
+// Inspired by yusen-dev/living-ascii: hand-drawn 5x7 glyphs stay razor-sharp at ultra-high density,
+// while 32 pre-fitted rotated stroke glyphs follow the 3D surface flow (feathers, wings, beak, water, splashes).
+const BM_W = 5, BM_H = 7;
+const RAMP_KEYS = [' ', '.', ':', '-', '+', '=', 'o', '*', '#', '@'];
+const BITMAP_5X7 = {
+  ' ': ['.....', '.....', '.....', '.....', '.....', '.....', '.....'],
+  '.': ['.....', '.....', '.....', '.....', '.....', '..#..', '.....'],
+  ':': ['.....', '..#..', '.....', '.....', '..#..', '.....', '.....'],
+  '-': ['.....', '.....', '.....', '.###.', '.....', '.....', '.....'],
+  '+': ['.....', '.....', '..#..', '.###.', '..#..', '.....', '.....'],
+  '=': ['.....', '.....', '.###.', '.....', '.###.', '.....', '.....'],
+  'o': ['.....', '.....', '.###.', '#...#', '.###.', '.....', '.....'],
+  '*': ['.....', '..#..', '#.#.#', '.###.', '#.#.#', '..#..', '.....'],
+  '#': ['.....', '.#.#.', '#####', '.#.#.', '#####', '.#.#.', '.....'],
+  '@': ['..##.', '.#..#', '.#.##', '.#.##', '.#...', '..###', '.....'],
+  '~': ['.....', '.....', '.#..#', '#.##.', '.....', '.....', '.....'],
+  '≈': ['.....', '.#..#', '#.##.', '.....', '.#..#', '#.##.', '.....'],
+  '✦': ['..#..', '..#..', '#####', '..#..', '..#..', '.....', '.....']
+};
+
+const ANGLE_BINS = 8;
+const STROKE_WEIGHTS = [[1.6, 3], [3.4, 6], [3.5, 10], [3.6, 14]];
+
+// Rasterize a directional stroke inside the 4x6 active area of a 5x7 cell (top-down y)
+function strokeGlyph5x7(theta, halfLen, halfThick){
+  const rows = [];
+  const dx = Math.cos(theta), dy = Math.sin(theta);
+  const cx = 1.5, cy = 2.5;
+  for (let y = 0; y < BM_H; y++){
+    let row = '';
+    for (let x = 0; x < BM_W; x++){
+      let hit = 0;
+      if (x < BM_W - 1 && y < BM_H - 1){
+        for (let sy = 0; sy < 4; sy++) for (let sx = 0; sx < 4; sx++){
+          const px = x + (sx + 0.5) / 4 - cx, py = y + (sy + 0.5) / 4 - cy;
+          const along = px * dx + py * dy, across = Math.abs(-px * dy + py * dx);
+          if (across <= halfThick && Math.abs(along) <= halfLen) hit++;
+        }
+      }
+      row += hit >= 5 ? '#' : '.';
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+function countLit(rows){ return rows.join('').split('#').length - 1; }
+function fitStroke5x7(theta, halfLen, target){
+  let best = null, bestCost = Infinity;
+  for (let hl = 0.8; hl <= 4.4; hl += 0.15){
+    for (let ht = 0.2; ht <= hl * 0.52; ht += 0.06){
+      const g = strokeGlyph5x7(theta, hl, ht);
+      const cost = Math.abs(countLit(g) - target) * 10 + Math.abs(hl - halfLen) + ht * 0.1;
+      if (cost < bestCost){ best = g; bestCost = cost; }
+    }
+  }
+  return best;
+}
+
+function buildLivingAsciiAtlas(){
+  const glyphs = [];
+  // 0..9: 10-step ASCII density ramp
+  for (const k of RAMP_KEYS) glyphs.push(BITMAP_5X7[k]);
+  // 10..41: 4 weights x 8 angles = 32 rotated directional strokes
+  for (let w = 0; w < STROKE_WEIGHTS.length; w++){
+    for (let b = 0; b < ANGLE_BINS; b++){
+      glyphs.push(fitStroke5x7((b / ANGLE_BINS) * Math.PI, STROKE_WEIGHTS[w][0], STROKE_WEIGHTS[w][1]));
+    }
+  }
+  // 42..44: ambient wave & starburst glyphs (~, ≈, ✦)
+  glyphs.push(BITMAP_5X7['~'], BITMAP_5X7['≈'], BITMAP_5X7['✦']);
+
+  const count = glyphs.length;
+  const W = BM_W * count;
+  const data = new Uint8Array(W * BM_H * 4);
+  for (let gi = 0; gi < count; gi++){
+    const g = glyphs[gi];
+    for (let y = 0; y < BM_H; y++){
+      for (let x = 0; x < BM_W; x++){
+        if (g[y][x] !== '#') continue;
+        const o = (y * W + gi * BM_W + x) * 4;
+        data[o] = data[o + 1] = data[o + 2] = data[o + 3] = 255;
+      }
+    }
+  }
+  const tex = new THREE.DataTexture(data, W, BM_H, THREE.RGBAFormat);
   tex.minFilter = THREE.NearestFilter;
   tex.magFilter = THREE.NearestFilter;
   tex.generateMipmaps = false;
   tex.flipY = false;
   tex.needsUpdate = true;
+  return { tex, count, strokeBase: RAMP_KEYS.length };
 }
-configureGlyphTex(glyphTex);
 
-function renderGlyphAtlas(cw = 7, ch = 11){
-  const nextW = Math.max(5, Math.round(cw));
-  const nextH = Math.max(8, Math.round(ch));
-  const sizeChanged = nextW !== atlasCellW || nextH !== atlasCellH;
-  atlasCellW = nextW;
-  atlasCellH = nextH;
-  glyphCanvas.width = atlasCellW * GLYPH_LIST.length;
-  glyphCanvas.height = atlasCellH;
-  glyphCtx.clearRect(0, 0, glyphCanvas.width, glyphCanvas.height);
-  glyphCtx.fillStyle = '#ffffff';
-  glyphCtx.textAlign = 'center';
-  glyphCtx.textBaseline = 'middle';
-  const fontPx = Math.max(8, Math.round(atlasCellH * 0.96));
-  const blockPx = Math.max(9, Math.round(atlasCellH * 1.04));
-  for (let i = 0; i < GLYPH_LIST.length; i++){
-    const chStr = GLYPH_LIST[i];
-    if (chStr === ' ') continue;
-    const cx = i * atlasCellW + atlasCellW * 0.5;
-    const cy = atlasCellH * 0.54;
-    if (chStr === '▒' || chStr === '▓'){
-      glyphCtx.font = `500 ${blockPx}px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace`;
-    } else {
-      glyphCtx.font = `600 ${fontPx}px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace`;
-    }
-    glyphCtx.fillText(chStr, cx, cy);
-  }
-  if (sizeChanged){
-    const prev = glyphTex;
-    glyphTex = new THREE.CanvasTexture(glyphCanvas);
-    configureGlyphTex(glyphTex);
-    if (typeof asciiPass !== 'undefined' && asciiPass) asciiPass.uniforms.uGlyphs.value = glyphTex;
-    if (prev) prev.dispose();
-  } else {
-    glyphTex.needsUpdate = true;
-  }
-}
-renderGlyphAtlas(7, 11);
+let composer = null, bloom = null, asciiPass = null;
+const LIVING_ATLAS = buildLivingAsciiAtlas();
 
 const canvas = document.getElementById('stage');
 const status = document.getElementById('status');
@@ -552,9 +593,10 @@ function buildComposer(){
       tDiffuse: { value: null },
       tAlpha: { value: null },
       uGlyphs: { value: null },
-      uGlyphCount: { value: GLYPH_LIST.length },
+      uGlyphCount: { value: LIVING_ATLAS.count },
+      uStrokeBase: { value: LIVING_ATLAS.strokeBase },
       uRes: { value: new THREE.Vector2(1, 1) },
-      uCell: { value: new THREE.Vector2(6, 9) },
+      uCell: { value: new THREE.Vector2(5, 7) },
       uTime: { value: 0 },
       uUnder: { value: 0 },
       uDive: { value: 0 },
@@ -562,17 +604,17 @@ function buildComposer(){
       uFlarePos: { value: new THREE.Vector2(0.76, 0.72) },
       uBypass: { value: 0 },
       uColorMode: { value: 1 },
-      uIsLight: { value: 0 },
-      uBg: { value: new THREE.Color('#081f8a') },
-      uBgDeep: { value: new THREE.Color('#030f4a') },
-      uGridCol: { value: new THREE.Color('#5e88ff') },
-      uTileCol: { value: new THREE.Color('#1f4ce0') },
-      uShadowCol: { value: new THREE.Color('#4c7cff') },
-      uInkCol: { value: new THREE.Color('#cfe3ff') },
-      uHiCol: { value: new THREE.Color('#ffffff') },
-      uAccentWarm: { value: new THREE.Color('#ff9047') },
-      uAccentCool: { value: new THREE.Color('#57f2ff') },
-      uAccentPop: { value: new THREE.Color('#fff4c2') }
+      uIsLight: { value: 1 },
+      uBg: { value: new THREE.Color('#f3efe6') },
+      uBgDeep: { value: new THREE.Color('#c9d9e8') },
+      uGridCol: { value: new THREE.Color('#899fc2') },
+      uTileCol: { value: new THREE.Color('#d5dfed') },
+      uShadowCol: { value: new THREE.Color('#5f79ad') },
+      uInkCol: { value: new THREE.Color('#143073') },
+      uHiCol: { value: new THREE.Color('#081438') },
+      uAccentWarm: { value: new THREE.Color('#de3f21') },
+      uAccentCool: { value: new THREE.Color('#0f79bd') },
+      uAccentPop: { value: new THREE.Color('#bf7911') }
     },
     vertexShader: `
       varying vec2 vUv;
@@ -586,6 +628,7 @@ function buildComposer(){
       uniform sampler2D tAlpha;
       uniform sampler2D uGlyphs;
       uniform float uGlyphCount;
+      uniform float uStrokeBase;
       uniform vec2 uRes;
       uniform vec2 uCell;
       uniform float uTime;
@@ -614,24 +657,33 @@ function buildComposer(){
         p += dot(p, p + 45.32);
         return fract(p.x * p.y);
       }
-      float bayer2(vec2 c){
-        vec2 m = mod(floor(c), 2.0);
-        return (m.x + m.y * 2.0) * 0.25 - 0.375;
-      }
-      float sampleGlyph(float idx, vec2 localPx){
-        vec2 texel = vec2(idx * uCell.x + clamp(localPx.x, 0.5, uCell.x - 0.5), clamp(localPx.y, 0.5, uCell.y - 0.5));
-        vec2 gUv = texel / vec2(uGlyphCount * uCell.x, uCell.y);
-        return texture2D(uGlyphs, gUv).a;
+      // 4x4 Bayer ordered dither for silky micro-engraving tonal transitions
+      float bayer4(vec2 c){
+        vec2 p = mod(floor(c), 4.0);
+        vec2 p2 = mod(p, 2.0);
+        vec2 q = floor(p * 0.5);
+        float a = p2.x * 2.0 + p2.y * 3.0;
+        float b = q.x * 2.0 + q.y * 3.0;
+        return (mod(a, 4.0) * 4.0 + mod(b, 4.0)) / 16.0 - 0.5;
       }
 
-      // Sample 3x3 average within a cell for stable, flicker-free ASCII shading
-      void sampleCell(vec2 cell, out vec3 avgCol, out vec3 rawCol, out float cov){
+      // Sample exact crisp pixel from the 5x7 DataTexture atlas
+      float sampleGlyph(float idx, vec2 localUv){
+        float gx = floor(clamp(localUv.x, 0.0, 0.999) * 5.0);
+        float gy = floor(clamp(localUv.y, 0.0, 0.999) * 7.0);
+        vec2 uv = vec2((idx * 5.0 + gx + 0.5) / (uGlyphCount * 5.0), (gy + 0.5) / 7.0);
+        return texture2D(uGlyphs, uv).r;
+      }
+
+      // 3x3 supersample inside cell for stable, rich 3D detail
+      void sampleCell(vec2 cell, out vec3 avgCol, out vec3 rawCol, out float cov, out float maxLum){
         vec2 cPx = (cell + 0.5) * uCell;
         vec2 baseUv = vec2(cPx.x / uRes.x, 1.0 - cPx.y / uRes.y);
-        vec2 stepUv = (uCell / uRes) * 0.32;
+        vec2 stepUv = (uCell / uRes) * 0.34;
         avgCol = vec3(0.0);
         rawCol = vec3(0.0);
         cov = 0.0;
+        maxLum = 0.0;
         for (int j = -1; j <= 1; j++){
           for (int i = -1; i <= 1; i++){
             vec2 uv = clamp(baseUv + vec2(float(i), float(j)) * stepUv, vec2(0.001), vec2(0.999));
@@ -640,6 +692,7 @@ function buildComposer(){
             avgCol += d.rgb;
             rawCol += a.rgb;
             cov += clamp(a.a, 0.0, 1.0);
+            maxLum = max(maxLum, luma(d.rgb));
           }
         }
         avgCol /= 9.0;
@@ -647,17 +700,14 @@ function buildComposer(){
         cov /= 9.0;
       }
 
-      // Quick center probe for neighbor gradients (Sobel + local unsharp contrast)
-      vec2 probeCell(vec2 cell){
-        vec2 cPx = (cell + 0.5) * uCell;
-        vec2 uv = clamp(vec2(cPx.x / uRes.x, 1.0 - cPx.y / uRes.y), vec2(0.001), vec2(0.999));
+      float probeField(vec2 uv){
+        uv = clamp(uv, vec2(0.001), vec2(0.999));
         float l = luma(texture2D(tDiffuse, uv).rgb);
         float a = clamp(texture2D(tAlpha, uv).a, 0.0, 1.0);
-        return vec2(l, a);
+        return l * 0.85 + a * 0.55;
       }
 
       void main(){
-        // Optional instant comparison with original 3D render
         if (uBypass > 0.5){
           vec4 c = texture2D(tDiffuse, vUv);
           float a = clamp(texture2D(tAlpha, vUv).a, 0.0, 1.0);
@@ -667,143 +717,170 @@ function buildComposer(){
           return;
         }
 
-        // Top-down pixel coordinates for crisp 1:1 upright monospace glyphs
+        // Top-down pixel coordinates
         vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
         vec2 cell = floor(px / uCell);
         vec2 localPx = px - cell * uCell;
+        vec2 localUv = localPx / uCell;
         vec2 cellNorm = (cell + 0.5) * uCell / uRes;
 
-        // Subtle Toaster-style blueprint/terminal hairline grid (1px crisp lines)
-        float gEdgeX = step(localPx.x, 1.0);
-        float gEdgeY = step(localPx.y, 1.0);
-        float gridLine = max(gEdgeX, gEdgeY);
+        // Ultra-subtle drafting-paper / blueprint hairline grid
+        float gridLine = max(step(localPx.x, 1.0), step(localPx.y, 1.0));
 
         vec3 avgCol, rawCol;
-        float cov;
-        sampleCell(cell, avgCol, rawCol, cov);
+        float cov, maxLum;
+        sampleCell(cell, avgCol, rawCol, cov, maxLum);
 
-        // Neighbor probes for silhouette edge detection & unsharp-mask contrast punch
-        vec2 pL = probeCell(cell + vec2(-1.0,  0.0));
-        vec2 pR = probeCell(cell + vec2( 1.0,  0.0));
-        vec2 pU = probeCell(cell + vec2( 0.0, -1.0));
-        vec2 pD = probeCell(cell + vec2( 0.0,  1.0));
+        // Compute 2x2 Structure Tensor across the cell to extract true tangent flow & coherence
+        // (feathers, wing edges, beak, branch limbs, water ripples, splash shards)
+        vec2 cUv = vec2(cellNorm.x, 1.0 - cellNorm.y);
+        vec2 dUv = uCell / uRes;
+        float fNW = probeField(cUv + vec2(-dUv.x,  dUv.y));
+        float fN  = probeField(cUv + vec2( 0.0,    dUv.y));
+        float fNE = probeField(cUv + vec2( dUv.x,  dUv.y));
+        float fW  = probeField(cUv + vec2(-dUv.x,  0.0));
+        float fC  = probeField(cUv);
+        float fE  = probeField(cUv + vec2( dUv.x,  0.0));
+        float fSW = probeField(cUv + vec2(-dUv.x, -dUv.y));
+        float fS  = probeField(cUv + vec2( 0.0,   -dUv.y));
+        float fSE = probeField(cUv + vec2( dUv.x, -dUv.y));
 
-        float lum = luma(avgCol);
-        float aroundLum = (pL.x + pR.x + pU.x + pD.x) * 0.25;
-        float lumLift = pow(clamp(lum * 1.18, 0.0, 1.0), 0.84);
-        float punched = clamp(lumLift + (lum - aroundLum) * 0.85, 0.0, 1.08);
+        // Sobel gradient in top-down coordinates (+x right, +y down)
+        float gx = (fNE + 2.0 * fE + fSE) - (fNW + 2.0 * fW + fSW);
+        float gy = (fSW + 2.0 * fS + fSE) - (fNW + 2.0 * fN + fNE);
+        float gx2 = (fE - fW);
+        float gy2 = (fS - fN);
 
-        // Coverage + luminance gradient for crisp wingtip/beak/fish contours
-        float gx = (pR.x + pR.y * 0.7) - (pL.x + pL.y * 0.7);
-        float gy = (pD.x + pD.y * 0.7) - (pU.x + pU.y * 0.7);
-        float edgeMag = length(vec2(gx, gy));
+        // Structure tensor J = sum(g * g^T)
+        float Jxx = gx * gx * 0.35 + gx2 * gx2;
+        float Jyy = gy * gy * 0.35 + gy2 * gy2;
+        float Jxy = gx * gy * 0.35 + gx2 * gy2;
+        float trace = Jxx + Jyy;
+        float aniso = sqrt((Jxx - Jyy) * (Jxx - Jyy) + 4.0 * Jxy * Jxy);
+        float coh = trace > 1e-5 ? aniso / trace : 0.0;
+        float gradEnergy = sqrt(trace);
 
-        // Bloom halo around bright highlights (splashes, rim, fish glint)
-        float bloomEnergy = smoothstep(0.08, 0.58, lum) * (1.0 - cov);
+        // Dominant tangent angle (perpendicular to gradient) quantized into 8 orientation bins
+        float phi = 0.5 * atan(2.0 * Jxy, Jxx - Jyy);
+        float theta = mod(phi + 1.57079633, 3.14159265);
+        float angleBin = mod(floor(theta / (3.14159265 / 8.0) + 0.5), 8.0);
 
-        // --- 1) Foreground 3D Geometry Cell (kingfisher, branch, water, splash, fish, bubbles) ---
-        if (cov > 0.05 || bloomEnergy > 0.16){
-          // Balanced tonal spread across all 15 ASCII glyphs (· : - ~ + i x s S % # 8 & @ ▒) without clipping highlights to solid blocks
-          float shadeRaw = clamp(punched * 0.80 + cov * 0.11 + edgeMag * 0.08, 0.06, 0.99);
-          // On light paper themes (Riso), darker areas carry denser ink like a print etching
-          float glyphTone = (uIsLight > 0.5) ? clamp(1.06 - shadeRaw * 0.84, 0.14, 0.96) : shadeRaw;
-          float dithered = clamp(glyphTone + bayer2(cell) * 0.055, 0.06, 0.985);
+        // Local unsharp-mask contrast punch for sculptural feather micro-detail
+        float lum = mix(luma(avgCol), maxLum, 0.22);
+        float aroundField = (fN + fS + fE + fW) * 0.25;
+        float localContrast = (fC - aroundField) * 0.95;
+        float bloomEnergy = smoothstep(0.08, 0.56, lum) * (1.0 - cov);
 
-          // Map across 15 visible density glyphs (1..15)
-          float glyphIdx = floor(1.0 + dithered * 14.4);
+        // --- 1) Foreground 3D Geometry Cell ---
+        if (cov > 0.035 || bloomEnergy > 0.14){
+          float lumLift = pow(clamp(lum * 1.15, 0.0, 1.0), 0.85);
+          float shadeRaw = clamp(lumLift * 0.82 + cov * 0.10 + localContrast * 0.45, 0.04, 1.0);
 
-          // Crisp directional strokes on thin outer silhouettes (beak tip, wingtips, wind shards)
-          bool isRimSilhouette = (cov > 0.06 && cov < 0.45 && edgeMag > 0.52);
-          if (isRimSilhouette){
-            float ang = atan(gy, gx);
-            float aNorm = mod(ang + 3.14159265, 3.14159265) / 3.14159265;
-            if (aNorm < 0.125 || aNorm >= 0.875) glyphIdx = 17.0;      // │
-            else if (aNorm < 0.375) glyphIdx = 18.0;                    // slash
-            else if (aNorm < 0.625) glyphIdx = 16.0;                    // horiz
-            else glyphIdx = 19.0;                                       // backslash
+          // On Light paper (Riso / Botanical): dark shadows carry heavy dense ink,
+          // sunlit facets thin out to fine stipple, while edges/splashes/thin droplets stay crisp!
+          float lightPrintTone = clamp(1.02 - shadeRaw * 0.78 + smoothstep(0.18, 0.85, gradEnergy) * 0.28, 0.12, 0.98);
+          // Bright water splashes / bubbles / wind shards on light paper shouldn't disappear: keep them legible
+          if (uIsLight > 0.5 && cov < 0.78 && lum > 0.45){
+            lightPrintTone = max(lightPrintTone, 0.42 + smoothstep(0.45, 0.95, lum) * 0.34);
           }
 
-          // Pure bloom halo cells outside silhouette use delicate sparse dots/stars
-          if (cov <= 0.05){
-            glyphIdx = bloomEnergy > 0.45 ? 25.0 : (bloomEnergy > 0.26 ? 2.0 : 1.0);
+          float glyphTone = (uIsLight > 0.5) ? lightPrintTone : shadeRaw;
+          float dithered = clamp(glyphTone + bayer4(cell) * 0.075, 0.04, 0.99);
+
+          // Choose between 8-angle x 4-weight directional flow strokes (living-ascii) and 5x7 ASCII density ramp
+          float flowConf = coh * smoothstep(0.06, 0.34, gradEnergy);
+          float glyphIdx;
+          if (cov <= 0.035){
+            // Delicate bloom halo dots/stars outside geometry
+            glyphIdx = bloomEnergy > 0.48 ? 44.0 : (bloomEnergy > 0.25 ? 2.0 : 1.0);
+          } else if (flowConf > 0.28){
+            // 4 stroke weights (0..3) x 8 angles (0..7), starting at uStrokeBase (10)
+            float wIdx = dithered < 0.24 ? 0.0 : (dithered < 0.50 ? 1.0 : (dithered < 0.76 ? 2.0 : 3.0));
+            glyphIdx = uStrokeBase + wIdx * 8.0 + angleBin;
+          } else {
+            // Smooth interior areas: crisp 5x7 bitmap ASCII ramp (. : - + = o * # @)
+            glyphIdx = clamp(floor(1.0 + dithered * 8.99), 1.0, 9.0);
           }
 
-          float gAlpha = sampleGlyph(glyphIdx, localPx);
-          float shade = shadeRaw;
+          float gMask = sampleGlyph(glyphIdx, localUv);
 
-          // ---- Color System: 2-Tone base vs +Accents (2-3 curated accent colors) vs Chroma ----
-          vec3 toneInk = mix(uShadowCol, uInkCol, smoothstep(0.08, 0.58, shade));
-          toneInk = mix(toneInk, uHiCol, smoothstep(0.66, 0.95, shade));
+          // ---- Color System: 2-Tone base vs +Accents (2-3 curated accents) vs Chroma ----
+          vec3 toneInk;
+          if (uIsLight > 0.5){
+            // Subtractive ink ramp: delicate cool-slate mid-ink -> rich primary ink -> deep dark shadow ink
+            toneInk = mix(uShadowCol, uInkCol, smoothstep(0.15, 0.62, glyphTone));
+            toneInk = mix(toneInk, uHiCol, smoothstep(0.72, 0.96, glyphTone));
+          } else {
+            toneInk = mix(uShadowCol, uInkCol, smoothstep(0.08, 0.58, shadeRaw));
+            toneInk = mix(toneInk, uHiCol, smoothstep(0.68, 0.96, shadeRaw));
+          }
 
           vec3 finalInk = toneInk;
-          vec3 tileTint = uTileCol;
+          vec3 washTint = uTileCol;
 
           if (uColorMode > 0.5 && uColorMode < 1.5){
-            // Extract natural warmth / coolness / specular cues from the 3D kingfisher & water
-            vec3 refC = mix(avgCol, rawCol, 0.50);
+            // Organic hue cues from the real 3D kingfisher (orange breast/rim, turquoise wings/water, bright splashes)
+            vec3 refC = mix(avgCol, rawCol, 0.52);
             float maxC = max(refC.r, max(refC.g, refC.b));
             float minC = min(refC.r, min(refC.g, refC.b));
             float sat = (maxC - minC) / max(maxC, 0.001);
 
-            float warmCue = smoothstep(0.03, 0.26, refC.r - refC.b) * smoothstep(0.10, 0.50, sat);
-            float coolCue = smoothstep(0.02, 0.22, (refC.b * 0.72 + refC.g * 0.48) - refC.r) * smoothstep(0.08, 0.45, sat);
-            float popCue  = smoothstep(0.78, 1.05, punched) * (1.0 - warmCue * 0.35);
+            float warmCue = smoothstep(0.03, 0.25, refC.r - refC.b) * smoothstep(0.10, 0.48, sat);
+            float coolCue = smoothstep(0.02, 0.21, (refC.b * 0.72 + refC.g * 0.48) - refC.r) * smoothstep(0.08, 0.44, sat);
+            float popCue  = smoothstep(0.74, 1.02, lumLift) * (1.0 - warmCue * 0.35);
 
-            finalInk = mix(finalInk, uAccentCool, coolCue * 0.78);
+            finalInk = mix(finalInk, uAccentCool, coolCue * 0.80);
             finalInk = mix(finalInk, uAccentWarm, warmCue * 0.92);
-            finalInk = mix(finalInk, uAccentPop,  popCue  * 0.82);
+            finalInk = mix(finalInk, uAccentPop,  popCue  * (uIsLight > 0.5 ? 0.65 : 0.82));
 
-            tileTint = mix(uTileCol, uAccentCool, coolCue * 0.28);
-            tileTint = mix(tileTint, uAccentWarm, warmCue * 0.36);
+            washTint = mix(uTileCol, uAccentCool, coolCue * (uIsLight > 0.5 ? 0.26 : 0.30));
+            washTint = mix(washTint, uAccentWarm, warmCue * (uIsLight > 0.5 ? 0.28 : 0.36));
           } else if (uColorMode >= 1.5){
             vec3 vivid = avgCol / max(0.07, max(avgCol.r, max(avgCol.g, avgCol.b)));
-            finalInk = mix(toneInk, vivid * (uIsLight > 0.5 ? 0.72 : 1.0), 0.82);
-            tileTint = mix(uTileCol, vivid * 0.48, 0.38);
+            finalInk = mix(toneInk, vivid * (uIsLight > 0.5 ? 0.68 : 1.0), 0.84);
+            washTint = mix(uTileCol, vivid * (uIsLight > 0.5 ? 0.85 : 0.45), 0.38);
           }
 
-          // Toaster-style luminous filled tile behind the glyph so the 3D form pops while glyphs stay crisp
-          float tileOp = cov * (uIsLight > 0.5 ? (0.10 + 0.16 * glyphTone) : (0.16 + 0.24 * shade));
-          float glyphOp = gAlpha * (cov > 0.05 ? (0.85 + 0.15 * glyphTone) : bloomEnergy * 0.65);
+          // Energy-balanced cell wash behind the crisp 5x7 glyph (delicate riso/watercolor wash on light paper, luminous tile on dark)
+          float washOp = cov * (uIsLight > 0.5 ? (0.07 + 0.17 * glyphTone) : (0.14 + 0.24 * shadeRaw));
+          float glyphOp = gMask * (cov > 0.035 ? (0.86 + 0.14 * glyphTone) : bloomEnergy * 0.62);
 
           vec3 baseBg = mix(uBg, uBgDeep, uUnder * 0.7);
-          vec3 cellBg = mix(baseBg, tileTint, clamp(tileOp, 0.0, 0.78));
+          vec3 cellBg = mix(baseBg, washTint, clamp(washOp, 0.0, 0.62));
           vec3 outRgb = mix(cellBg, finalInk, clamp(glyphOp, 0.0, 1.0));
-          float outAlpha = clamp(max(cov * 0.96, glyphOp), 0.0, 1.0);
-          if (cov <= 0.05){
+          float outAlpha = clamp(max(cov * 0.94, glyphOp), 0.0, 1.0);
+          if (cov <= 0.035){
             outRgb = finalInk;
             outAlpha = clamp(glyphOp, 0.0, 0.85);
           }
 
-          // Subtle grid over the tile, suppressed inside glyph ink
-          outRgb = mix(outRgb, uGridCol, gridLine * 0.08 * (1.0 - glyphOp));
           gl_FragColor = vec4(outRgb, outAlpha);
           return;
         }
 
-        // --- 2) Empty Background Cell: subtle blueprint grid + procedural ambient ASCII + exit starburst ---
+        // --- 2) Empty Background Cell: ultra-fine paper/blueprint grid + procedural ASCII caustics + exit starburst ---
         vec3 ambCol = uGridCol;
-        float ambAlpha = gridLine * (uIsLight > 0.5 ? 0.12 : 0.08);
+        float ambAlpha = gridLine * (uIsLight > 0.5 ? 0.075 : 0.065);
 
-        // Ambient underwater caustic ripples (≈ ~ ·) when submerged
         if (uUnder > 0.02){
-          float wave = sin(cell.x * 0.16 + uTime * 1.4 + sin(cell.y * 0.22 - uTime * 0.9) * 1.8)
-                     * cos(cell.y * 0.19 - uTime * 0.8 + cell.x * 0.05);
-          float band = smoothstep(0.64, 0.96, wave);
+          float wave = sin(cell.x * 0.11 + uTime * 1.4 + sin(cell.y * 0.16 - uTime * 0.9) * 1.8)
+                     * cos(cell.y * 0.13 - uTime * 0.8 + cell.x * 0.04);
+          float band = smoothstep(0.66, 0.96, wave);
           if (band > 0.05){
-            float wGlyph = band > 0.65 ? 20.0 : (band > 0.3 ? 21.0 : 22.0);
-            float ga = sampleGlyph(wGlyph, localPx) * band * uUnder * 0.42;
+            float wGlyph = band > 0.65 ? 43.0 : (band > 0.30 ? 42.0 : 1.0);
+            float ga = sampleGlyph(wGlyph, localUv) * band * uUnder * (uIsLight > 0.5 ? 0.45 : 0.40);
             if (ga > 0.02){
-              vec3 wCol = (uColorMode > 0.5) ? mix(uInkCol, uAccentCool, 0.55) : uInkCol;
+              vec3 wCol = (uColorMode > 0.5) ? mix(uInkCol, uAccentCool, 0.65) : uInkCol;
               ambCol = wCol;
               ambAlpha = max(ambAlpha, ga);
             }
           }
         } else {
-          // Above water: subtle sparse twinkling dust / vertical dive streaks
-          float rnd = hash21(cell + floor(vec2(0.0, uTime * (0.25 + uDive * 4.5))));
-          if (rnd > 0.9955){
-            float speckIdx = (uDive > 0.35 && rnd > 0.9978) ? 17.0 : 22.0;
-            float ga = sampleGlyph(speckIdx, localPx) * (0.24 + uDive * 0.28);
+          float rnd = hash21(cell + floor(vec2(0.0, uTime * (0.22 + uDive * 4.5))));
+          if (rnd > 0.9968){
+            // Vertical dive streak (weight 1, angle bin 4 = 90 deg) or subtle floating dot
+            float speckIdx = (uDive > 0.35 && rnd > 0.9984) ? (uStrokeBase + 8.0 + 4.0) : 1.0;
+            float ga = sampleGlyph(speckIdx, localUv) * (0.24 + uDive * 0.30);
             if (ga > 0.02){
               ambCol = uInkCol;
               ambAlpha = max(ambAlpha, ga);
@@ -811,7 +888,7 @@ function buildComposer(){
           }
         }
 
-        // Water-exit ASCII lens flare / starburst (✦ * + ·)
+        // Water-exit ASCII lens flare / starburst (✦ + : ·)
         if (uFlare > 0.005){
           float aspect = uRes.x / uRes.y;
           vec2 fUv = vec2(cellNorm.x, 1.0 - cellNorm.y);
@@ -819,15 +896,15 @@ function buildComposer(){
           d.x *= aspect;
           float r = length(d);
           float burst = exp(-r * 8.5) * 1.15 + exp(-abs(d.y) * 90.0) * exp(-abs(d.x) * 2.5) * 0.65;
-          float ring = smoothstep(0.05, 0.0, abs(r - 0.18)) * 0.45 + smoothstep(0.04, 0.0, abs(r - 0.32)) * 0.28;
+          float ring = smoothstep(0.045, 0.0, abs(r - 0.18)) * 0.45 + smoothstep(0.035, 0.0, abs(r - 0.32)) * 0.28;
           float fVal = clamp((burst + ring) * uFlare, 0.0, 1.0);
           if (fVal > 0.06){
-            float fIdx = fVal > 0.68 ? 23.0 : (fVal > 0.38 ? 25.0 : (fVal > 0.2 ? 2.0 : 1.0));
-            float ga = sampleGlyph(fIdx, localPx) * fVal;
+            float fIdx = fVal > 0.66 ? 44.0 : (fVal > 0.36 ? 4.0 : (fVal > 0.18 ? 2.0 : 1.0));
+            float ga = sampleGlyph(fIdx, localUv) * fVal;
             if (ga > 0.02){
-              vec3 fCol = (uColorMode > 0.5) ? mix(uAccentPop, uAccentWarm, smoothstep(0.0, 0.35, r)) : uHiCol;
+              vec3 fCol = (uColorMode > 0.5) ? mix(uAccentWarm, uAccentPop, smoothstep(0.0, 0.35, r)) : uInkCol;
               ambCol = fCol;
-              ambAlpha = max(ambAlpha, ga * 0.95);
+              ambAlpha = max(ambAlpha, ga * 0.92);
             }
           }
         }
@@ -837,7 +914,7 @@ function buildComposer(){
   });
   // Assign live textures AFTER ShaderPass construction so UniformsUtils.clone() does not null/clone them
   asciiPass.uniforms.tAlpha.value = keep.renderTarget.texture;
-  asciiPass.uniforms.uGlyphs.value = glyphTex;
+  asciiPass.uniforms.uGlyphs.value = LIVING_ATLAS.tex;
   composer.addPass(asciiPass);
 }
 
@@ -1589,12 +1666,12 @@ const palButtons = PALETTES.map((p, i) => {
 
 function updateCellUniform(){
   const dpr = renderer.getPixelRatio();
-  const baseH = CELL_SIZES[asciiState.cellIdx];
-  const ch = Math.max(8, Math.round(baseH * dpr));
-  const cw = Math.max(5, Math.round(ch * 0.64));
-  renderGlyphAtlas(cw, ch);
+  const mode = DETAIL_MODES[asciiState.cellIdx];
+  const cw = Math.max(4, Math.round(mode.w * dpr));
+  const ch = Math.max(6, Math.round(mode.h * dpr));
   asciiPass.uniforms.uCell.value.set(cw, ch);
-  btnCell.textContent = `${baseH}px`;
+  btnCell.textContent = mode.label;
+  btnCell.title = `Detail: ${mode.label} (${mode.w}×${mode.h}px cells) — press G to cycle`;
 }
 
 function updateHudLabel(){
@@ -1649,7 +1726,7 @@ function applyAsciiEnabled(on){
 
 btnMode.addEventListener('click', () => applyColorMode(asciiState.modeIdx + 1));
 btnCell.addEventListener('click', () => {
-  asciiState.cellIdx = (asciiState.cellIdx + 1) % CELL_SIZES.length;
+  asciiState.cellIdx = (asciiState.cellIdx + 1) % DETAIL_MODES.length;
   updateCellUniform();
 });
 btnAscii.addEventListener('click', () => applyAsciiEnabled(!asciiState.enabled));
@@ -1662,7 +1739,7 @@ addEventListener('keydown', (e) => {
   if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if (e.key >= '1' && e.key <= '5') applyPalette(Number(e.key) - 1);
   else if (e.key === 'c' || e.key === 'C') applyColorMode(asciiState.modeIdx + 1);
-  else if (e.key === 'g' || e.key === 'G'){ asciiState.cellIdx = (asciiState.cellIdx + 1) % CELL_SIZES.length; updateCellUniform(); }
+  else if (e.key === 'g' || e.key === 'G'){ asciiState.cellIdx = (asciiState.cellIdx + 1) % DETAIL_MODES.length; updateCellUniform(); }
   else if (e.key === 'a' || e.key === 'A') applyAsciiEnabled(!asciiState.enabled);
   else if (e.key === 'h' || e.key === 'H') btnDock.click();
 });
@@ -1671,7 +1748,7 @@ applyPalette(0);
 applyColorMode(0);
 applyAsciiEnabled(true);
 
-// Optional URL params for direct palette / mode / timeline preview (?pal=riso&mode=2tone&t=7.5)
+// Optional URL params for direct palette / mode / detail / timeline preview (?pal=botanical&detail=ultra&t=8.3)
 {
   const qp = new URLSearchParams(location.search);
   const pParam = qp.get('pal');
@@ -1682,6 +1759,11 @@ applyAsciiEnabled(true);
   const mParam = qp.get('mode');
   if (mParam === '2tone') applyColorMode(1);
   else if (mParam === 'chroma') applyColorMode(2);
+  const dParam = qp.get('detail');
+  if (dParam){
+    const di = DETAIL_MODES.findIndex((d) => d.label.toLowerCase() === dParam.toLowerCase());
+    if (di >= 0) asciiState.cellIdx = di;
+  }
   const tParam = parseFloat(qp.get('t'));
   if (!Number.isNaN(tParam)) _initialSeekT = tParam;
 }
