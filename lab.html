@@ -249,6 +249,12 @@ html{scrollbar-color:var(--line) var(--ink);scrollbar-width:thin;caret-color:var
 }
 #status{z-index:5;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);pointer-events:none}
 #status[hidden]{display:none}
+/* Synchronized starting-scene reveal (pure vertical settle, zero horizontal slide) */
+#watch .copy > *{opacity:0;transform:translateY(14px);transition:opacity .75s cubic-bezier(.2,.75,.2,1),transform .85s cubic-bezier(.2,.75,.2,1)}
+#watch .copy > :nth-child(2){transition-delay:.12s}
+#watch .copy > :nth-child(3){transition-delay:.22s}
+html.revealed #watch .copy > *{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){#watch .copy > *{opacity:1;transform:none;transition:none}}
 </style>
 <script type="importmap">
 {"imports":{
@@ -670,7 +676,8 @@ function buildComposer(){
       uAccentPop: { value: new THREE.Color('#bf7911') },
       uFxFlare: { value: 1 }, uFxRays: { value: 1 },
       uFxMisreg: { value: 1 }, uFxGrain: { value: 1 },
-      uMisBase: { value: 1 }, uMisPulse: { value: 0 }
+      uMisBase: { value: 1 }, uMisPulse: { value: 0 },
+      uReveal: { value: 0 }
     },
     vertexShader: `
       varying vec2 vUv;
@@ -707,7 +714,7 @@ function buildComposer(){
       uniform vec3 uAccentCool;
       uniform vec3 uAccentPop;
       uniform float uFxFlare, uFxRays, uFxMisreg, uFxGrain;
-      uniform float uMisBase, uMisPulse;
+      uniform float uMisBase, uMisPulse, uReveal;
       varying vec2 vUv;
 
       float luma(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
@@ -1073,6 +1080,27 @@ function buildComposer(){
           vec4 fxf = fxOverlay(cell, localUv, px, cellNorm, 1.0);
           outRgb = mix(outRgb, fxf.rgb, fxf.a);
           outAlpha = max(outAlpha, fxf.a);
+
+          // Creative starting-scene reveal: organic ASCII Risograph engraving sweep from the kingfisher's crown outward
+          if (uReveal < 0.999){
+            float aspect = uRes.x / uRes.y;
+            vec2 origin = vec2(aspect > 1.0 ? 0.61 : 0.50, 0.37);
+            vec2 rd = (cellNorm - origin) * vec2(aspect * 0.72, 1.0);
+            float dist = length(rd);
+            float n = vnoise(cellNorm * 7.0) * 0.16 + hash21(cell) * 0.08;
+            float wavePos = dist + n - uReveal * 1.42;
+            if (wavePos > 0.12) discard;
+            float front = smoothstep(-0.07, 0.12, wavePos);
+            if (front > 0.01){
+              // Leading-edge live ASCII glyph cycling + subtle teal/copper registration shimmer
+              float cyc = floor(mod(hash21(cell) * 19.0 + uTime * 22.0, 9.0));
+              float scIdx = cyc < 5.0 ? (1.0 + cyc) : (uStrokeBase + mod(cyc, 8.0));
+              float scMask = sampleGlyph(scIdx, localUv);
+              vec3 regCol = hash21(cell + 9.3) > 0.42 ? uAccentCool : uAccentWarm;
+              outRgb = mix(outRgb, regCol, front * 0.78);
+              outAlpha = mix(outAlpha, scMask * (1.0 - smoothstep(0.05, 0.12, wavePos)) * 0.95, front);
+            }
+          }
           gl_FragColor = vec4(outRgb, outAlpha);
           return;
         }
@@ -2305,9 +2333,12 @@ const _pv = new THREE.Vector3();
   }
   const tParam = parseFloat(qp.get('t'));
   if (!Number.isNaN(tParam)) _initialSeekT = tParam;
+  const rParam = parseFloat(qp.get('reveal'));
+  if (!Number.isNaN(rParam)) window.__revealPin = Math.min(1, Math.max(0, rParam));
 }
 
-let viewShift = 0, viewShiftTo = 0, viewLift = 0;
+let viewShift = 0, viewShiftTo = 0, viewLift = 0, viewShiftInit = false;
+let revealProgress = reduce ? 1 : 0;
 const hPhase = document.getElementById('h-phase'), hT = document.getElementById('h-t'), hBar = document.getElementById('h-bar'), hDepth = document.getElementById('h-depth');
 function resize(){
   const w = innerWidth, h = innerHeight, dpr = renderer.getPixelRatio();
@@ -2318,12 +2349,17 @@ function resize(){
   asciiPass.uniforms.uRes.value.set(w * dpr, h * dpr);
   updateCellUniform();
   layoutChapters(); onScroll(scrollY);
+  const seg0 = SEGMENTS.find((x) => toT(targetD) < x.end) || SEGMENTS[0];
+  const ch0 = chapters.find((c) => c.seg === seg0) || chapters[0];
+  viewShiftTo = w <= 820 ? 0 : (ch0.side === 'left' ? 1 : -1) * Math.min(w * 0.2, 300);
+  if (!viewShiftInit){ viewShift = viewShiftTo; viewShiftInit = true; }
   camera.aspect = w / h;
   const d = camera.aspect < 1 ? 1.9 / camera.aspect * 0.98 : 1.9;
   const dir = camera.position.clone().sub(controls.target).normalize();
   camera.position.copy(controls.target).addScaledVector(dir, Math.max(1.9, d));
   const camDist = Math.max(1.9, d);
   scene.fog.near = camDist + 0.25; scene.fog.far = camDist + 2.7;
+  camera.setViewOffset(w, h, -viewShift, viewLift, w, h);
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
@@ -2468,6 +2504,16 @@ renderer.setAnimationLoop(() => {
   u.uTime.value = reduce ? 0 : ambient;
   u.uUnder.value = currentUnder;
   u.uDive.value = Math.min(1, cur.dwind + cur.wind * 0.4);
+  if (ready){
+    if (!document.documentElement.classList.contains('revealed')) document.documentElement.classList.add('revealed');
+    if (typeof window.__revealPin === 'number'){
+      revealProgress = window.__revealPin;
+    } else if (revealProgress < 1){
+      revealProgress = Math.min(1, revealProgress + rawDt / 1.55);
+    }
+  }
+  const revEase = 1 - Math.pow(1 - revealProgress, 3);
+  u.uReveal.value = typeof window.__revealPin === 'number' ? window.__revealPin : revEase;
   const fu = T_EXIT > 0 ? storyT - T_EXIT : -1;
   u.uFlare.value = fu < 0 ? 0 : Math.min(1, fu / 0.35) * Math.max(0, 1 - Math.max(0, fu - (fxOn.flare ? 0.6 : 0.35)) / (fxOn.flare ? 2.6 : 1.6)) * 0.95;
 
