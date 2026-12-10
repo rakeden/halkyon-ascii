@@ -1293,10 +1293,10 @@ for (const [p, len, wid, rot, mat] of LEAVES){ const m = new THREE.Mesh(leaf(len
 // ---- Exact Halkyon poses & timeline ----
 const PERCH_YAW = Math.atan2(0.9, 1.9) - Math.PI / 6;
 const POSES = {
-  perch: { flap: 0,    lift: 0,    fold: 0,   sweep: 0,    pitch: 0.08,  speed: 1,   tuck: 0,    grip: 1,   look: 0,   perch: 1, rise: 0, lock: 0, hp: 0, twist: 0, streak: 0, wind: 0, dwind: 0, fish: 0, wet: 0, tuckw: 1, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: PERCH_YAW, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 },
-  hover: { flap: 1,    lift: 0.15, fold: 0,   sweep: 0,    pitch: 0.05, speed: 9,   tuck: 0.25, grip: 0.2, look: 0.6, perch: 0, rise: 0.1, lock: 0, hp: 0, twist: 0, streak: 0, wind: 0, dwind: 0, fish: 0, wet: 0, tuckw: 0, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: 0, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 },
-  dive:  { flap: 0.04, lift: 0,    fold: 1,   sweep: 0.35, pitch: 2.15, speed: 14,  tuck: 1,    grip: 0.6, look: 0,   perch: 0, rise: -0.07, lock: 0, hp: 0, twist: 0, streak: 0, wind: 0, dwind: 0, fish: 0, wet: 0, tuckw: 0, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: 0, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 },
-  glide: { flap: 0.07, lift: 0.12, fold: 0,   sweep: 0.13, pitch: 0.92, speed: 1.5, tuck: 1,    grip: 0.6, look: 0,   perch: 0, rise: 0, lock: 1, hp: -0.5, twist: 0, streak: 0, wind: 1, dwind: 0, fish: 0, wet: 0, tuckw: 0, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: 0, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 }
+  perch: { flap: 0,    lift: 0,    wrist: 0,    fold: 0,   sweep: 0,    pitch: 0.08,  speed: 1,   tuck: 0,    grip: 1,   look: 0,   perch: 1, rise: 0, lock: 0, hp: 0, twist: 0, streak: 0, wind: 0, dwind: 0, fish: 0, wet: 0, tuckw: 1, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: PERCH_YAW, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 },
+  hover: { flap: 1,    lift: 0.15, wrist: 0,    fold: 0,   sweep: 0,    pitch: 0.05, speed: 9,   tuck: 0.25, grip: 0.2, look: 0.6, perch: 0, rise: 0.1, lock: 0, hp: 0, twist: 0, streak: 0, wind: 0, dwind: 0, fish: 0, wet: 0, tuckw: 0, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: 0, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 },
+  dive:  { flap: 0.04, lift: 0,    wrist: 0,    fold: 1,   sweep: 0.35, pitch: 2.15, speed: 14,  tuck: 1,    grip: 0.6, look: 0,   perch: 0, rise: -0.07, lock: 0, hp: 0, twist: 0, streak: 0, wind: 0, dwind: 0, fish: 0, wet: 0, tuckw: 0, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: 0, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 },
+  glide: { flap: 0.08, lift: 0.12, wrist: 0.04, fold: 0,   sweep: 0.13, pitch: 0.92, speed: 1.5, tuck: 1,    grip: 0.6, look: 0,   perch: 0, rise: 0.02, lock: 1, hp: -0.5, twist: 0, streak: 0, wind: 1, dwind: 0, fish: 0, wet: 0, tuckw: 0, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: 0, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 }
 };
 
 const TUCK = { d: [0.05, -0.8, -0.6], f: [0, 0.2, -1], sA: 0.75, sB: 0.6, sY: 0.5, sZ: 0.12 };
@@ -1339,26 +1339,33 @@ const DIVE_KEYS = [
   { t: 3.78, e: 'inQuad',     v: { pitch: 2.065, rise: -0.02, dwind: 1 } },
   { t: 4.30, e: 'linear',     v: { rise: -0.035 } }
 ];
-// Rise: seamless continuation of the aerodynamic underwater curve, bursting through the surface with synchronized splash,
-// then ONE crisp, fast non-repeating shake-off (body independently first, then wings) before transitioning into flight.
+// Rise: burst through water -> powerful downward climbing strokes to gain height -> early crisp body-first shake -> climbing beats into flight
 const RISE_KEYS = [
-  { t: 0.34, e: 'inOutCubic', v: { pitch: 0.20, bank: 0.05, twist: 0, yaw: -0.03, rise: 0.06, tuckw: 0.08, tuckd: 0, tailIn: 0.08, lift: -0.18, hp: -0.42, water: 0.78, bub: 0.75, fish: 1, open: 0.28, speed: 7 } },
-  { t: 0.62, e: 'inOutCubic', v: { pitch: 0.02, bank: 0, yaw: 0, rise: 0.05, tuckw: 0.04, tailIn: 0.04, lift: 0.64, hp: -0.36, water: 0.56, wet: 0.55, bub: 0.32 } },
-  { t: 0.96, e: 'outCubic',   v: { pitch: -0.18, rise: 0.04, tuckw: 0, tailIn: 0, bp: 0, lift: 0.98, hp: -0.44, tuck: 0.60, water: 0.28, wet: 0.95, bub: 0.06 } },
-  { t: 1.32, e: 'inOutCubic', v: { pitch: -0.28, rise: 0.03, lift: -0.24, hp: -0.48, tuck: 0.52, water: 0.03, wet: 1.0, bub: 0 } },
-  { t: 1.76, e: 'outCubic',   v: { pitch: -0.20, rise: 0.05, lift: 0.52, flap: 0.14, speed: 5.0, hp: -0.45, water: 0, wet: 0.85, open: 0.30, bodyShiver: 0, wingShiver: 0 } },
-  // Single fast shake-off: body twists rapidly FIRST while wings stay steady, then energy whips out to the wings
-  { t: 1.98, e: 'outCubic',   v: { bodyShiver: 1.0, wingShiver: 0.0, lift: 0.48, flap: 0.06, wet: 0.95 } },
-  { t: 2.16, e: 'linear',     v: { bodyShiver: 0.88, wingShiver: 0.95, lift: 0.54, flap: 0.12, wet: 0.72 } },
-  { t: 2.36, e: 'inOutCubic', v: { bodyShiver: 0.10, wingShiver: 0.62, lift: 0.42, flap: 0.16, wet: 0.30 } },
-  { t: 2.54, e: 'outCubic',   v: { bodyShiver: 0.0, wingShiver: 0.0, lift: 0.30, flap: 0.22, wet: 0.05 } },
-  // Gather into smooth forward flight
-  { t: 3.08, e: 'inOutCubic', v: { pitch: -0.04, rise: 0.03, lift: 0.24, flap: 0.46, speed: 8.5, hp: -0.40, open: 0.22, wet: 0 } },
-  { t: 3.60, e: 'inOutCubic', v: { pitch: 0.14, rise: 0.02, lift: 0.20, flap: 0.74, speed: 10.5, hp: -0.42, open: 0.14, bank: -0.06, yaw: 0.06 } }
+  { t: 0.30, e: 'inOutCubic', v: { pitch: 0.22, bank: 0.05, twist: 0, yaw: -0.03, rise: 0.05, tuckw: 0.08, tuckd: 0, tailIn: 0.08, lift: -0.35, wrist: 0.15, sweep: -0.08, hp: -0.42, water: 0.78, bub: 0.75, fish: 1, open: 0.28, speed: 7 } },
+  // Head & beak break surface (water crosses 0.66 -> T_EXIT): wings cock high for the first big power stroke
+  { t: 0.54, e: 'inOutCubic', v: { pitch: 0.02, bank: 0, yaw: 0, rise: 0.04, tuckw: 0.03, tailIn: 0.03, lift: 0.72, wrist: -0.44, sweep: 0.22, hp: -0.36, water: 0.56, wet: 0.55, bub: 0.30 } },
+  // First deep climbing downstroke: wings drive down past chest with cupped tips to haul the bird up out of the water
+  { t: 0.84, e: 'outCubic',   v: { pitch: -0.16, rise: 0.10, tuckw: 0, tailIn: 0, bp: 0, lift: -0.88, wrist: 0.24, sweep: -0.16, back: -0.12, hp: -0.42, tuck: 0.55, water: 0.22, wet: 0.95, bub: 0.05 } },
+  // Folded recovery upstroke while surging upward
+  { t: 1.12, e: 'inOutCubic', v: { pitch: -0.22, rise: 0.11, lift: 0.76, wrist: -0.58, sweep: 0.28, back: 0.06, hp: -0.46, water: 0.02, wet: 1.0, bub: 0 } },
+  // Second deep climbing downstroke gaining altitude clear of the splash
+  { t: 1.38, e: 'outCubic',   v: { pitch: -0.18, rise: 0.15, lift: -0.78, wrist: 0.22, sweep: -0.14, back: -0.10, hp: -0.45, water: 0, wet: 0.90, flap: 0.06 } },
+  // Earlier single crisp shake-off: wings lift open steady while body twists independently FIRST, then wings flick dry
+  { t: 1.54, e: 'inOutCubic', v: { pitch: -0.15, rise: 0.14, lift: 0.30, wrist: -0.06, sweep: 0.04, back: 0, bodyShiver: 0, wingShiver: 0, wet: 0.88, open: 0.28 } },
+  { t: 1.66, e: 'outCubic',   v: { bodyShiver: 1.0, wingShiver: 0.0, lift: 0.28, wrist: -0.04, wet: 0.94 } },
+  { t: 1.82, e: 'linear',     v: { bodyShiver: 0.85, wingShiver: 0.96, lift: 0.32, wrist: 0.02, wet: 0.65 } },
+  { t: 1.98, e: 'inOutCubic', v: { bodyShiver: 0.08, wingShiver: 0.56, lift: 0.20, wrist: -0.08, wet: 0.22 } },
+  { t: 2.10, e: 'outCubic',   v: { bodyShiver: 0.0, wingShiver: 0.0, lift: 0.16, wrist: -0.10, wet: 0.04 } },
+  // Post-shake climbing strokes: full asymmetric upstroke -> deep downward power-strokes gaining height & forward speed
+  { t: 2.36, e: 'inOutCubic', v: { pitch: -0.10, rise: 0.12, lift: 0.82, wrist: -0.60, sweep: 0.28, back: 0.06, wet: 0, open: 0.24 } },
+  { t: 2.68, e: 'outCubic',   v: { pitch: 0.04,  rise: 0.16, lift: -0.84, wrist: 0.22, sweep: -0.14, back: -0.10, hp: -0.40, open: 0.18 } },
+  { t: 2.98, e: 'inOutCubic', v: { pitch: 0.18,  rise: 0.12, lift: 0.74, wrist: -0.56, sweep: 0.28, back: 0.06, bank: -0.05, yaw: 0.05, open: 0.12 } },
+  { t: 3.30, e: 'outCubic',   v: { pitch: 0.32,  rise: 0.14, lift: -0.76, wrist: 0.20, sweep: -0.12, back: -0.08, bank: -0.09, yaw: 0.09, wind: 0.18, open: 0.06 } },
+  { t: 3.60, e: 'inOutCubic', v: { pitch: 0.44,  rise: 0.10, lift: 0.64, wrist: -0.48, sweep: 0.24, back: 0.04, bank: -0.11, yaw: 0.11, wind: 0.30, open: 0.04, fish: 0.72 } }
 ];
 // Catch: pierce surface -> track darting fish -> crosswise mid-body strike -> smooth aerodynamic underwater J-turn curve toward surface
 const CATCH_KEYS = [
-  { t: 0.34, e: 'inQuad',     v: { water: 0.34, fold: 0, sweep: 0, tuckw: 1, tailIn: 1, neck: 0.15, hp: -0.35, rise: -0.05, lock: 1, tuck: 1, perch: 0, back: 0, flap: 0, lift: 0, slow: 1 } },
+  { t: 0.34, e: 'inQuad',     v: { water: 0.34, fold: 0, sweep: 0, tuckw: 1, tailIn: 1, neck: 0.15, hp: -0.35, rise: -0.05, lock: 1, tuck: 1, perch: 0, back: 0, flap: 0, lift: 0, wrist: 0, slow: 1 } },
   { t: 0.44, e: 'linear',     v: { water: 0.42, bub: 1, rise: -0.10 } },
   { t: 0.95, e: 'linear',     v: { water: 0.72, shake: 0, dwind: 0.45, wind: 0, twist: 0.26, rise: -0.02 } },
   { t: 1.45, e: 'outCubic',   v: { water: 1.0, dwind: 0, bub: 0.75, prey: 0.32, twist: 0.44, yaw: -0.45, rise: 0.08, slow: 0 } },
@@ -1367,20 +1374,23 @@ const CATCH_KEYS = [
   { t: 2.14, e: 'linear',     v: { fish: 1, open: 0.30, shake: 0.28, bub: 1.0 } },
   // Hydrodynamic underwater U-turn curve: streamlined wings tucked through the tightest part of the arc, banking smoothly up
   { t: 2.36, e: 'outCubic',   v: { neck: 0.14, shake: 0, open: 0.26, pitch: 1.78, bank: 0.34, twist: 0.40, yaw: -0.42, rise: -0.04, tuckw: 0.90, tuckd: 0.80, tailIn: 0.84, bub: 0.65 } },
-  { t: 2.74, e: 'inOutCubic', v: { pitch: 1.24, bank: 0.38, twist: 0.22, yaw: -0.34, rise: -0.05, tuckw: 0.58, tuckd: 0.42, tailIn: 0.52, lift: 0.58, hp: -0.42, bub: 0.55 } },
-  { t: 3.10, e: 'inOutCubic', v: { pitch: 0.76, bank: 0.26, twist: 0.08, yaw: -0.20, rise: 0.01, tuckw: 0.26, tuckd: 0.14, tailIn: 0.24, lift: -0.22, hp: -0.48, bub: 0.84 } },
-  { t: 3.40, e: 'inOutCubic', v: { pitch: 0.46, bank: 0.14, twist: 0.02, yaw: -0.10, rise: 0.04, tuckw: 0.16, tuckd: 0.05, tailIn: 0.15, lift: 0.65, hp: -0.46, neck: 0.05, bub: 0.62, water: 0.96 } }
+  { t: 2.74, e: 'inOutCubic', v: { pitch: 1.24, bank: 0.38, twist: 0.22, yaw: -0.34, rise: -0.05, tuckw: 0.58, tuckd: 0.42, tailIn: 0.52, lift: 0.58, wrist: -0.32, hp: -0.42, bub: 0.55 } },
+  { t: 3.10, e: 'inOutCubic', v: { pitch: 0.76, bank: 0.26, twist: 0.08, yaw: -0.20, rise: 0.01, tuckw: 0.26, tuckd: 0.14, tailIn: 0.24, lift: -0.36, wrist: 0.14, hp: -0.48, bub: 0.84 } },
+  { t: 3.40, e: 'inOutCubic', v: { pitch: 0.46, bank: 0.14, twist: 0.02, yaw: -0.10, rise: 0.04, tuckw: 0.16, tuckd: 0.05, tailIn: 0.15, lift: 0.65, wrist: -0.35, hp: -0.46, neck: 0.05, bub: 0.62, water: 0.96 } }
 ];
 const SEGMENTS = [
   { id: 'perch', len: 2.0, keys: [] },
   { id: 'dive',  len: 4.3, keys: DIVE_KEYS },
   { id: 'catch', len: 3.4, keys: CATCH_KEYS },
   { id: 'rise',  len: 3.6, keys: RISE_KEYS },
-  { id: 'glide', len: 2.8, keys: [
-    { t: 0.48, e: 'inOutCubic', v: { pitch: 0.38, bank: -0.12, yaw: 0.12, rise: 0.03, flap: 0.88, speed: 10.5, lift: 0.18, hp: -0.45, open: 0.04, fish: 0.55, wind: 0.25, bodyShiver: 0, wingShiver: 0, wet: 0 } },
-    { t: 1.08, e: 'inOutCubic', v: { pitch: 0.64, bank: -0.08, yaw: 0.08, rise: 0.02, flap: 0.56, speed: 7.2, lift: 0.16, sweep: 0.06, fish: 0, open: 0, wind: 0.58 } },
-    { t: 1.75, e: 'inOutCubic', v: { pitch: 0.82, bank: -0.03, yaw: 0.03, rise: 0.01, flap: 0.24, speed: 3.8, lift: 0.13, sweep: 0.10, wind: 0.84 } },
-    { t: 2.48, e: 'inOutCubic', v: POSES.glide }
+  // Calm transition: 3 full decelerating wingbeat cycles (deep extended downstrokes -> high folded upstrokes) settling smoothly into serene glide
+  { id: 'glide', len: 3.0, keys: [
+    { t: 0.38, e: 'outCubic',   v: { pitch: 0.56, bank: -0.10, yaw: 0.10, rise: 0.11, lift: -0.82, wrist: 0.22, sweep: -0.10, back: -0.08, flap: 0.08, speed: 6, hp: -0.45, open: 0, fish: 0.25, wind: 0.48, bodyShiver: 0, wingShiver: 0, wet: 0 } },
+    { t: 0.78, e: 'inOutCubic', v: { pitch: 0.68, bank: -0.07, yaw: 0.07, rise: 0.06, lift: 0.84,  wrist: -0.58, sweep: 0.26, back: 0.06, fish: 0, wind: 0.62 } },
+    { t: 1.20, e: 'outCubic',   v: { pitch: 0.78, bank: -0.04, yaw: 0.04, rise: 0.08, lift: -0.64, wrist: 0.16, sweep: -0.04, back: -0.05, wind: 0.76 } },
+    { t: 1.64, e: 'inOutCubic', v: { pitch: 0.85, bank: -0.02, yaw: 0.02, rise: 0.04, lift: 0.62,  wrist: -0.40, sweep: 0.22, back: 0.04, wind: 0.86 } },
+    { t: 2.06, e: 'outCubic',   v: { pitch: 0.90, bank: 0,     yaw: 0,    rise: 0.04, lift: -0.34, wrist: 0.10, sweep: 0.06, back: -0.02, wind: 0.94 } },
+    { t: 2.60, e: 'inOutCubic', v: POSES.glide }
   ] }
 ];
 const POSE_KEYS = Object.keys(POSES.perch);
@@ -1822,7 +1832,7 @@ const shakeStreams = Array.from({ length: SHAKE_STREAMS }, (_, i) => {
 let SHAKE_T0 = -1;
 const _sc = new THREE.Vector3(), _swL = new THREE.Vector3(), _swR = new THREE.Vector3();
 function updateShake(){
-  if (SHAKE_T0 < 0){ const r = SEGMENTS.find((x) => x.id === 'rise'); if (r) SHAKE_T0 = r.start + 1.94; }
+  if (SHAKE_T0 < 0){ const r = SEGMENTS.find((x) => x.id === 'rise'); if (r) SHAKE_T0 = r.start + 1.56; }
   if (SHAKE_T0 < 0 || reduce){ shakeMesh.visible = shakeStreamMesh.visible = false; return; }
   const baseAge = storyT - SHAKE_T0;
   if (baseAge <= 0 || baseAge > 1.45){ shakeMesh.visible = shakeStreamMesh.visible = false; return; }
@@ -2271,21 +2281,23 @@ renderer.setAnimationLoop(() => {
   if (!reduce) phase += dt * cur.speed;
 
   if (ready){
-    // Single fast non-repeating Rise shake: driven by storyT (not ambient), body twists independently FIRST, wings follow 0.11s later
-    const shT0 = SEGMENTS[3].start + 1.94;
+    // Single fast non-repeating Rise shake (starts earlier at rise+1.56s): driven by storyT, body twists independently FIRST, wings follow 0.11s later
+    const shT0 = SEGMENTS[3].start + 1.56;
     const shAge = Math.max(0, storyT - shT0);
-    const bodyOsc = (!reduce && cur.bodyShiver > 0.005) ? Math.sin(shAge * 62) : 0;
-    const wingOsc = (!reduce && cur.wingShiver > 0.005) ? Math.sin(Math.max(0, shAge - 0.11) * 58) : 0;
+    const bodyOsc = (!reduce && cur.bodyShiver > 0.005) ? Math.sin(shAge * 64) : 0;
+    const wingOsc = (!reduce && cur.wingShiver > 0.005) ? Math.sin(Math.max(0, shAge - 0.11) * 60) : 0;
 
-    const s = Math.sin(phase), s2 = Math.sin(phase - 0.9);
-    // Wings decouple slightly while body shakes first, then whip sharply as wingShiver arrives
-    const a = cur.lift + cur.flap * 0.62 * s - cur.fold * 1.25 + wingOsc * 0.30 * cur.wingShiver;
-    const b = cur.flap * 0.5 * s2 - cur.fold * 0.55 + wingOsc * 0.42 * cur.wingShiver;
-    const wCounterY = -bodyOsc * 0.18 * cur.bodyShiver; // keeps wings visually independent during the initial body twist
-    bones.wingLA.rotation.set(cur.back, -cur.sweep + wCounterY, a);
-    bones.wingRA.rotation.set(cur.back, cur.sweep + wCounterY, -a);
-    bones.wingLB.rotation.set(0, -cur.sweep * 0.6, b);
-    bones.wingRB.rotation.set(0, cur.sweep * 0.6, -b);
+    // Realistic asymmetric wingbeat: extended cupped outer wing on downstroke, folded wrist on upstroke
+    const s = Math.sin(phase), ds = Math.cos(phase);
+    const ambWrist = cur.flap * (ds > 0 ? -0.45 * ds : 0.22 * (-ds));
+    const ambSweep = cur.flap * 0.16 * ds;
+    const a = cur.lift + cur.flap * 0.66 * s - cur.fold * 1.25 + wingOsc * 0.30 * cur.wingShiver;
+    const b = (cur.wrist || 0) + ambWrist + cur.flap * 0.28 * Math.sin(phase - 0.85) - cur.fold * 0.55 + wingOsc * 0.42 * cur.wingShiver;
+    const wCounterY = -bodyOsc * 0.18 * cur.bodyShiver;
+    bones.wingLA.rotation.set(cur.back, -(cur.sweep + ambSweep) + wCounterY, a);
+    bones.wingRA.rotation.set(cur.back,  (cur.sweep + ambSweep) + wCounterY, -a);
+    bones.wingLB.rotation.set(0, -(cur.sweep + ambSweep) * 0.6, b);
+    bones.wingRB.rotation.set(0,  (cur.sweep + ambSweep) * 0.6, -b);
     const T = window.__tuck || TUCK, TD = window.__tuckd || TUCK_DIVE, k = cur.tuckw, kd = cur.tuckd;
     if (TD !== diveBuilt){ buildTuck(TD); qDiveL.copy(qTuckL); qDiveR.copy(qTuckR); diveBuilt = TD; tuckBuilt = null; }
     if (T !== tuckBuilt) buildTuck(T);
@@ -2318,7 +2330,7 @@ renderer.setAnimationLoop(() => {
   lift.position.y = cur.rise + bob * (Math.sin(phase) * -0.012 * cur.flap + Math.sin(t * 1.1) * 0.02);
   rig.rotation.x = cur.pitch + bob * Math.sin(t * 0.9 + 1) * 0.03;
   rig.rotation.z = bob * Math.sin(t * 0.7) * 0.03;
-  const _shBodyOsc = (!reduce && cur.bodyShiver > 0.005) ? Math.sin(Math.max(0, storyT - (SEGMENTS[3].start + 1.94)) * 62) : 0;
+  const _shBodyOsc = (!reduce && cur.bodyShiver > 0.005) ? Math.sin(Math.max(0, storyT - (SEGMENTS[3].start + 1.56)) * 64) : 0;
   spin.rotation.y = cur.twist + _shBodyOsc * 0.28 * cur.bodyShiver;
   lift.rotation.z = cur.bank;
   lift.rotation.y = cur.yaw;
