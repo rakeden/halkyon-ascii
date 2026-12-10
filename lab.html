@@ -10,22 +10,28 @@
 /* Layout: copy column on the left, scroll-driven kingfisher rendered through a live WebGL ASCII shader across the viewport. */
 :root{
   color-scheme: light;
+  --under:0;
+  --submerged:0;
   --ink:#f5f0e5;
   --ink-lift:#fcf9f2;
-  --deep-top:#c8dff5;
-  --deep-mid:#b0d0ef;
-  --deep-bot:#96bee6;
+  --deep-top:#286eb8;
+  --deep-mid:#134488;
+  --deep-bot:#072154;
+  --deep-abyss-top:#051a45;
+  --deep-abyss-mid:#020d2b;
+  --deep-abyss-bot:#010514;
   --text:#0a2266;
   --muted:#3e588f;
   --teal:#0072d6;
   --accent:#f23f16;
+  --water-text:#f5f0e5;
+  --water-muted:#b9d4f2;
+  --water-teal:#63e5ff;
   --word-stroke:rgba(8,50,168,.12);
   --word-hot-stroke:rgba(242,63,22,.26);
   --copy-veil:rgba(245,240,229,.88);
   --copy-veil-mid:rgba(245,240,229,.52);
   --copy-veil-0:rgba(245,240,229,0);
-  --top-fade:rgba(245,240,229,.95);
-  --top-fade-0:rgba(245,240,229,0);
   --footer-bg:rgba(238,232,219,.92);
   --line:rgba(10,34,102,.16);
   --grid-line:rgba(10,34,102,.045);
@@ -48,7 +54,10 @@ body{
 }
 .deep{
   position:fixed;inset:0;z-index:0;opacity:0;pointer-events:none;
-  background:radial-gradient(ellipse 80% 70% at 52% 30%,var(--deep-top),var(--deep-mid) 60%,var(--deep-bot));
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--deep-top) calc((1 - var(--under)) * 100%), var(--deep-abyss-top) calc(var(--under) * 100%)) 0%,
+    color-mix(in srgb, var(--deep-mid) calc((1 - var(--under)) * 100%), var(--deep-abyss-mid) calc(var(--under) * 100%)) 48%,
+    color-mix(in srgb, var(--deep-bot) calc((1 - var(--under)) * 100%), var(--deep-abyss-bot) calc(var(--under) * 100%)) 100%);
 }
 .phase{
   position:fixed;inset:0;z-index:1;display:grid;place-items:center;overflow:hidden;pointer-events:none;
@@ -58,9 +67,9 @@ body{
   font-family:Anton,"Arial Narrow",Impact,sans-serif;
   font-size:clamp(96px,27vw,560px);
   line-height:.8;letter-spacing:-.01em;text-transform:uppercase;
-  color:transparent;-webkit-text-stroke:1px var(--word-stroke);
+  color:transparent;-webkit-text-stroke:1px color-mix(in srgb, var(--word-stroke) calc((1 - var(--submerged)) * 100%), rgba(160,215,255,.15) calc(var(--submerged) * 100%));
   opacity:0;transform:translateY(8%) scale(1.04);
-  transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1),-webkit-text-stroke-color .35s ease;
+  transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1);
   white-space:nowrap;
 }
 .phase span.on{opacity:1;transform:none}
@@ -69,27 +78,36 @@ body{
 
 #stage{position:fixed;inset:0;z-index:2;width:100%;height:100%;display:block;pointer-events:none}
 
+/* Transparent navigation with pure CSS difference inversion for automatic waterline & underwater readability */
 .top{
   position:fixed;z-index:6;top:0;left:0;right:0;
   display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding:18px clamp(18px,4vw,56px) 42px;
-  background:linear-gradient(var(--top-fade) 60%,var(--top-fade-0));
+  padding:18px calc(clamp(18px,4vw,56px) + 156px) 18px clamp(18px,4vw,56px);
+  background:transparent;
+  mix-blend-mode:difference;
+  pointer-events:none;
 }
-.mark{font-family:var(--display);font-size:30px;line-height:1;color:var(--text);text-decoration:none;display:inline-flex;align-items:baseline;gap:10px}
-.mark small{font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--teal);opacity:.9}
+.top a{pointer-events:auto}
+.mark{font-family:var(--display);font-size:30px;line-height:1;color:#eef2fa;text-decoration:none;display:inline-flex;align-items:baseline;gap:10px}
+.mark small{font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#c9dff5;opacity:.92}
 .top nav{display:flex;align-items:center;gap:6px 28px;font:500 14px var(--body)}
-.top nav a{color:var(--muted);text-decoration:none;padding:12px 0}
-.top nav a:hover{color:var(--text)}
-.top nav a.cta{color:var(--cta-text);background:var(--accent);padding:11px 18px;border-radius:999px;font-weight:600}
-.top nav a.cta:hover{filter:brightness(1.08)}
+.top nav a{color:#dde6f5;text-decoration:none;padding:12px 0}
+.top nav a:hover{color:#ffffff}
+.top-cta{
+  position:fixed;z-index:7;top:18px;right:clamp(18px,4vw,56px);
+  color:var(--cta-text);background:var(--accent);
+  padding:11px 18px;border-radius:999px;font:600 14px var(--body);text-decoration:none;
+  box-shadow:0 4px 16px rgba(0,0,0,.14);
+}
+.top-cta:hover{filter:brightness(1.08)}
 
-.rail{position:fixed;z-index:6;right:clamp(14px,2.4vw,32px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
-.rail a{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:32px;font:500 12px var(--mono);color:var(--muted);text-decoration:none;letter-spacing:.04em}
+.rail{position:fixed;z-index:6;right:clamp(14px,2.4vw,32px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none;mix-blend-mode:difference}
+.rail a{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:32px;font:500 12px var(--mono);color:#dce6f5;text-decoration:none;letter-spacing:.04em}
 .rail a span{opacity:0;transition:opacity .3s}
-.rail a::after{content:"";width:8px;height:8px;border-radius:50%;border:1px solid var(--muted);transition:all .3s}
+.rail a::after{content:"";width:8px;height:8px;border-radius:50%;border:1px solid #dce6f5;transition:all .3s}
 .rail a:hover span,.rail a[aria-current="true"] span{opacity:1}
-.rail a[aria-current="true"]{color:var(--text)}
-.rail a[aria-current="true"]::after{background:var(--accent);border-color:var(--accent);transform:scale(1.25)}
+.rail a[aria-current="true"]{color:#ffffff}
+.rail a[aria-current="true"]::after{background:#ffffff;border-color:#ffffff;transform:scale(1.25)}
 
 main{position:relative;z-index:4}
 
@@ -97,43 +115,52 @@ main{position:relative;z-index:4}
   position:fixed;z-index:6;left:clamp(18px,4vw,56px);top:64px;
   display:flex;flex-wrap:wrap;gap:6px 22px;
   font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;
-  color:var(--muted);font-variant-numeric:tabular-nums;
+  color:#cbd9ed;font-variant-numeric:tabular-nums;
+  mix-blend-mode:difference;
 }
-.hud b{font-weight:500;color:var(--text)}
-.hud .bar-t{position:relative;width:120px;height:1px;align-self:center;background:var(--line)}
-.hud .bar-t span{position:absolute;left:0;top:-1px;height:3px;width:0;background:var(--accent)}
+.hud b{font-weight:500;color:#f2f6fc}
+.hud .bar-t{position:relative;width:120px;height:1px;align-self:center;background:rgba(242,246,252,.35)}
+.hud .bar-t span{position:absolute;left:0;top:-1px;height:3px;width:0;background:#ffffff}
 
 .chapter{position:relative;display:flex;align-items:flex-start;padding:0 clamp(18px,5vw,88px)}
 .chapter.right{justify-content:flex-end}
-.copy{position:sticky;top:max(120px,calc(50vh - 300px));width:min(470px,100%);margin:120px 0 36vh;display:flex;flex-direction:column;gap:22px}
+.copy{
+  --c-text:color-mix(in srgb, var(--text) calc((1 - var(--submerged)) * 100%), var(--water-text) calc(var(--submerged) * 100%));
+  --c-muted:color-mix(in srgb, var(--muted) calc((1 - var(--submerged)) * 100%), var(--water-muted) calc(var(--submerged) * 100%));
+  --c-teal:color-mix(in srgb, var(--teal) calc((1 - var(--submerged)) * 100%), var(--water-teal) calc(var(--submerged) * 100%));
+  --c-line:color-mix(in srgb, var(--line) calc((1 - var(--submerged)) * 100%), rgba(220,238,255,.22) calc(var(--submerged) * 100%));
+  position:sticky;top:max(120px,calc(50vh - 300px));width:min(470px,100%);margin:120px 0 36vh;display:flex;flex-direction:column;gap:22px;
+  color:var(--c-text);
+}
 .copy h1 + *,.copy h2 + *{margin-top:4px}
 .copy::before{
   content:"";position:absolute;inset:-64px -84px;z-index:-1;
   background:radial-gradient(closest-side,var(--copy-veil),var(--copy-veil-mid) 62%,var(--copy-veil-0));
+  opacity:calc(1 - var(--submerged));
   pointer-events:none;
 }
 .chapter.right .copy{margin-right:clamp(0px,3vw,40px)}
 .chapter:last-of-type .copy{margin-bottom:6vh}
-h1,h2{margin:0;font-family:var(--display);font-weight:400;line-height:1;letter-spacing:-.01em;text-wrap:balance}
+h1,h2{margin:0;font-family:var(--display);font-weight:400;line-height:1;letter-spacing:-.01em;text-wrap:balance;color:var(--c-text)}
 h1{font-size:clamp(52px,6.4vw,92px)}
 h2{font-size:clamp(42px,5vw,68px)}
-h1 em,h2 em{font-style:normal;color:var(--teal)}
-.copy p{margin:0;font-size:16px;line-height:1.7;color:var(--muted);text-wrap:pretty;max-width:42ch}
-.copy p.lead{font-size:18px;color:var(--text)}
+h1 em,h2 em{font-style:normal;color:var(--c-teal)}
+.copy p{margin:0;font-size:16px;line-height:1.7;color:var(--c-muted);text-wrap:pretty;max-width:42ch}
+.copy p.lead{font-size:18px;color:var(--c-text)}
 .actions{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding-top:4px}
 .btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--accent);color:var(--cta-text);font-weight:600;text-decoration:none;transition:filter .2s}
 .btn:hover{filter:brightness(1.08)}
 .steps,.services,.cases{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
-.steps li{display:grid;grid-template-columns:44px 1fr;align-items:baseline;padding-top:14px;border-top:1px solid var(--line)}
-.steps b,.services b{font-size:18px;font-weight:500;color:var(--text)}
+.steps li{display:grid;grid-template-columns:44px 1fr;align-items:baseline;padding-top:14px;border-top:1px solid var(--c-line)}
+.steps b,.services b{font-size:18px;font-weight:500;color:var(--c-text)}
 .num{font:500 12px var(--mono);color:var(--accent);padding-top:3px}
-.services li{display:flex;flex-direction:column;gap:4px;padding-top:14px;border-top:1px solid var(--line)}
-.cases li{display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid var(--line)}
-.case-meta{font-size:13px;font-weight:500;color:var(--teal)}
-.case-title{font-family:var(--display);font-size:24px;line-height:1.15;color:var(--text)}
+.services li{display:flex;flex-direction:column;gap:4px;padding-top:14px;border-top:1px solid var(--c-line)}
+.cases li{display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid var(--c-line)}
+.case-meta{font-size:13px;font-weight:500;color:var(--c-teal)}
+.case-title{font-family:var(--display);font-size:24px;line-height:1.15;color:var(--c-text)}
 .ph{color:var(--accent)}
-.contact{display:flex;flex-direction:column;gap:6px;padding-top:6px;font-size:15px;color:var(--muted)}
-.contact a{color:var(--text)}
+.contact{display:flex;flex-direction:column;gap:6px;padding-top:6px;font-size:15px;color:var(--c-muted)}
+.contact a{color:var(--c-text)}
 
 footer{
   position:relative;z-index:4;
@@ -144,7 +171,7 @@ footer{
   font-size:14px;line-height:1.6;color:var(--muted);
 }
 footer p{margin:0;max-width:62ch}
-footer .mark{font-size:24px}
+footer .mark{font-size:24px;color:var(--text)}
 
 /* ---- FX Lab dock (sketch toggles) ---- */
 .fxdock{
@@ -207,7 +234,8 @@ html{scrollbar-color:var(--line) var(--ink);scrollbar-width:thin;caret-color:var
 
 @media (max-width:820px){
   .hud .opt{display:none}
-  .top nav a:not(.cta){display:none}
+  .top{padding-right:clamp(18px,4vw,56px)}
+  .top nav,.top-cta{display:none}
   .rail{display:none}
   .chapter,.chapter.right{justify-content:center;padding:0 14px}
   .copy{position:relative;top:auto;margin:78vh 0 22vh;padding:0;gap:16px}
@@ -254,9 +282,9 @@ html{scrollbar-color:var(--line) var(--ink);scrollbar-width:thin;caret-color:var
     <a href="#dive">Approach</a>
     <a href="#catch">Services</a>
     <a href="#rise">Work</a>
-    <a class="cta" href="#calm">Start a project</a>
   </nav>
 </header>
+<a class="top-cta" href="#calm">Start a project</a>
 
 <ol class="rail" aria-label="Chapters">
   <li><a href="#watch" data-seg="perch"><span>Watch</span></a></li>
@@ -368,19 +396,20 @@ const PALETTES = [
     swatches: ['#f5f0e5', '#0832a8', '#ff4214', '#0095d9'],
     css: {
       '--ink': '#f5f0e5', '--ink-lift': '#fcf9f2',
-      '--deep-top': '#c8dff5', '--deep-mid': '#b0d0ef', '--deep-bot': '#96bee6',
+      '--deep-top': '#286eb8', '--deep-mid': '#134488', '--deep-bot': '#072154',
+      '--deep-abyss-top': '#051a45', '--deep-abyss-mid': '#020d2b', '--deep-abyss-bot': '#010514',
       '--text': '#0a2266', '--muted': '#3e588f', '--teal': '#0072d6', '--accent': '#f23f16',
+      '--water-text': '#f5f0e5', '--water-muted': '#b8d5f5', '--water-teal': '#66e6ff',
       '--word-stroke': 'rgba(8,50,168,.12)', '--word-hot-stroke': 'rgba(242,63,22,.26)',
       '--copy-veil': 'rgba(245,240,229,.88)', '--copy-veil-mid': 'rgba(245,240,229,.52)', '--copy-veil-0': 'rgba(245,240,229,0)',
-      '--top-fade': 'rgba(245,240,229,.95)', '--top-fade-0': 'rgba(245,240,229,0)',
       '--footer-bg': 'rgba(238,232,219,.92)', '--line': 'rgba(10,34,102,.16)', '--grid-line': 'rgba(10,34,102,.045)',
       '--cta-text': '#fffaf2', '--dock-bg': 'rgba(252,249,242,.88)', '--dock-border': 'rgba(10,34,102,.20)'
     },
     gl: {
-      bg: '#f5f0e5', bgDeep: '#b8d4f0', grid: '#6d8fd1',
+      bg: '#f5f0e5', bgDeep: '#041438', grid: '#6d8fd1',
       tile: '#8fbaff', shadow: '#1d5ce0', ink: '#0834b5', hi: '#041866',
       accentWarm: '#ff3d10', accentCool: '#0093e0', accentPop: '#f29500',
-      fog: 0x162438
+      fog: 0x05163a
     }
   },
   {
@@ -389,19 +418,20 @@ const PALETTES = [
     swatches: ['#f4f3ec', '#124a26', '#5cb514', '#eb531e'],
     css: {
       '--ink': '#f4f3ec', '--ink-lift': '#faf9f3',
-      '--deep-top': '#c8e3dc', '--deep-mid': '#b0d5cc', '--deep-bot': '#95c4b9',
+      '--deep-top': '#1c7066', '--deep-mid': '#0d4444', '--deep-bot': '#052226',
+      '--deep-abyss-top': '#042020', '--deep-abyss-mid': '#021113', '--deep-abyss-bot': '#010709',
       '--text': '#10381e', '--muted': '#42664e', '--teal': '#0b8c80', '--accent': '#eb531e',
+      '--water-text': '#f4f3ec', '--water-muted': '#b3dcd4', '--water-teal': '#5ef0dc',
       '--word-stroke': 'rgba(18,74,38,.12)', '--word-hot-stroke': 'rgba(235,83,30,.24)',
       '--copy-veil': 'rgba(244,243,236,.88)', '--copy-veil-mid': 'rgba(244,243,236,.52)', '--copy-veil-0': 'rgba(244,243,236,0)',
-      '--top-fade': 'rgba(244,243,236,.95)', '--top-fade-0': 'rgba(244,243,236,0)',
       '--footer-bg': 'rgba(235,234,225,.92)', '--line': 'rgba(16,56,30,.15)', '--grid-line': 'rgba(16,56,30,.045)',
       '--cta-text': '#fbfaf5', '--dock-bg': 'rgba(249,248,242,.88)', '--dock-border': 'rgba(16,56,30,.18)'
     },
     gl: {
-      bg: '#f4f3ec', bgDeep: '#b8d9d2', grid: '#6e997a',
+      bg: '#f4f3ec', bgDeep: '#041f21', grid: '#6e997a',
       tile: '#a6d9a2', shadow: '#288547', ink: '#124f27', hi: '#072613',
       accentWarm: '#f04e18', accentCool: '#009488', accentPop: '#64bd15',
-      fog: 0x16291e
+      fog: 0x051c1d
     }
   },
   {
@@ -411,15 +441,16 @@ const PALETTES = [
     css: {
       '--ink': '#071b78', '--ink-lift': '#0f30bf',
       '--deep-top': '#041a66', '--deep-mid': '#031247', '--deep-bot': '#010824',
+      '--deep-abyss-top': '#020f42', '--deep-abyss-mid': '#01092b', '--deep-abyss-bot': '#000414',
       '--text': '#eef4ff', '--muted': '#9db4e6', '--teal': '#66e8ff', '--accent': '#ff8c42',
+      '--water-text': '#eef4ff', '--water-muted': '#9db4e6', '--water-teal': '#66e8ff',
       '--word-stroke': 'rgba(155,205,255,.17)', '--word-hot-stroke': 'rgba(255,140,66,.28)',
       '--copy-veil': 'rgba(7,27,120,.84)', '--copy-veil-mid': 'rgba(7,27,120,.50)', '--copy-veil-0': 'rgba(7,27,120,0)',
-      '--top-fade': 'rgba(7,27,120,.95)', '--top-fade-0': 'rgba(7,27,120,0)',
       '--footer-bg': 'rgba(5,19,88,.9)', '--line': 'rgba(232,243,255,.17)', '--grid-line': 'rgba(232,243,255,.045)',
       '--cta-text': '#0b1120', '--dock-bg': 'rgba(4,14,66,.80)', '--dock-border': 'rgba(220,235,255,.22)'
     },
     gl: {
-      bg: '#081f8a', bgDeep: '#030f4a', grid: '#5e88ff',
+      bg: '#081f8a', bgDeep: '#020b36', grid: '#5e88ff',
       tile: '#2658e8', shadow: '#6892ff', ink: '#dceaff', hi: '#ffffff',
       accentWarm: '#ff964d', accentCool: '#5cf2ff', accentPop: '#fff4c2',
       fog: 0x061868
@@ -432,15 +463,16 @@ const PALETTES = [
     css: {
       '--ink': '#050d15', '--ink-lift': '#0e2434',
       '--deep-top': '#0b3a63', '--deep-mid': '#062246', '--deep-bot': '#020c1e',
+      '--deep-abyss-top': '#05223d', '--deep-abyss-mid': '#03132b', '--deep-abyss-bot': '#010612',
       '--text': '#eef3f4', '--muted': '#9db2bd', '--teal': '#6fe0d4', '--accent': '#ff8a3d',
+      '--water-text': '#eef3f4', '--water-muted': '#9db2bd', '--water-teal': '#6fe0d4',
       '--word-stroke': 'rgba(111,224,212,.20)', '--word-hot-stroke': 'rgba(255,138,61,.30)',
       '--copy-veil': 'rgba(5,13,21,.84)', '--copy-veil-mid': 'rgba(5,13,21,.50)', '--copy-veil-0': 'rgba(5,13,21,0)',
-      '--top-fade': 'rgba(5,13,21,.96)', '--top-fade-0': 'rgba(5,13,21,0)',
       '--footer-bg': 'rgba(5,13,21,.9)', '--line': 'rgba(238,243,244,.15)', '--grid-line': 'rgba(238,243,244,.04)',
       '--cta-text': '#1a0d02', '--dock-bg': 'rgba(5,14,22,.82)', '--dock-border': 'rgba(111,224,212,.22)'
     },
     gl: {
-      bg: '#06121c', bgDeep: '#03172e', grid: '#316a82',
+      bg: '#06121c', bgDeep: '#021024', grid: '#316a82',
       tile: '#0e364a', shadow: '#267887', ink: '#85ebe0', hi: '#f2ffff',
       accentWarm: '#ff8a3d', accentCool: '#38d8e8', accentPop: '#ffe6a6',
       fog: 0x050d15
@@ -453,15 +485,16 @@ const PALETTES = [
     css: {
       '--ink': '#0b0805', '--ink-lift': '#1d1409',
       '--deep-top': '#241708', '--deep-mid': '#140d05', '--deep-bot': '#070502',
+      '--deep-abyss-top': '#140c04', '--deep-abyss-mid': '#0a0602', '--deep-abyss-bot': '#030201',
       '--text': '#fff2d8', '--muted': '#c4a678', '--teal': '#f7b24a', '--accent': '#ff6a33',
+      '--water-text': '#fff2d8', '--water-muted': '#c4a678', '--water-teal': '#f7b24a',
       '--word-stroke': 'rgba(247,178,74,.18)', '--word-hot-stroke': 'rgba(255,106,51,.30)',
       '--copy-veil': 'rgba(11,8,5,.86)', '--copy-veil-mid': 'rgba(11,8,5,.54)', '--copy-veil-0': 'rgba(11,8,5,0)',
-      '--top-fade': 'rgba(11,8,5,.96)', '--top-fade-0': 'rgba(11,8,5,0)',
       '--footer-bg': 'rgba(11,8,5,.92)', '--line': 'rgba(255,222,168,.16)', '--grid-line': 'rgba(255,214,148,.04)',
       '--cta-text': '#170a02', '--dock-bg': 'rgba(15,10,5,.84)', '--dock-border': 'rgba(247,178,74,.24)'
     },
     gl: {
-      bg: '#0c0805', bgDeep: '#120b04', grid: '#6e4c1d',
+      bg: '#0c0805', bgDeep: '#090502', grid: '#6e4c1d',
       tile: '#301e09', shadow: '#8c5a18', ink: '#f5b042', hi: '#fff4d6',
       accentWarm: '#ff6430', accentCool: '#68e3b6', accentPop: '#fff8e3',
       fog: 0x0b0805
@@ -786,13 +819,13 @@ function buildComposer(){
           float along = dot(p, dir);
           float v = band * depthFade * uUnder * (0.7 + 0.3 * sin(along * 26.0 + q * 11.0 - uTime * 0.8));
           if (v > 0.03){
-            vec3 lightC = uIsLight > 0.5 ? mix(uBg, cPop, 0.14) : mix(uInkCol, uHiCol, 0.6);
+            vec3 lightC = uIsLight > 0.5 ? mix(vec3(0.58, 0.86, 1.0), vec3(1.0, 0.96, 0.86), 0.35) : mix(uInkCol, uHiCol, 0.6);
             float gm = sampleGlyph(strokeIdx(atan(-dir.y, dir.x), v > 0.5 ? 1.0 : 0.0), luv);
-            putWash(res, lightC, min(0.92, (0.42 + 0.6 * gm) * v * (fg > 0.5 ? 0.5 : 1.15)));
+            putWash(res, lightC, min(0.55, (0.20 + 0.38 * gm) * v * (fg > 0.5 ? 0.35 : 0.80)));
           }
           // glints near the surface
           float gl = step(0.9965, hash21(cell + floor(uTime * 3.0))) * smoothstep(0.55, 1.0, sUv.y) * uUnder;
-          if (gl > 0.0) putGlyph(res, 4.0, luv, uIsLight > 0.5 ? uBg : uHiCol, 0.9 * (1.0 - fg * 0.5));
+          if (gl > 0.0) putGlyph(res, 4.0, luv, vec3(0.92, 0.97, 1.0), 0.85 * (1.0 - fg * 0.5));
         }
 
         // ---- Multi-ghost anamorphic flare (Rise)
@@ -928,29 +961,29 @@ function buildComposer(){
           float lumLift = pow(clamp(lum * 1.15, 0.0, 1.0), 0.85);
           float shadeRaw = clamp(lumLift * 0.82 + cov * 0.10 + localContrast * 0.45, 0.04, 1.0);
 
+          // Smoothly transition Light paper into luminous dark-water ASCII as the kingfisher plunges deeper!
+          float waterDark = uIsLight * smoothstep(0.06, 0.34, uUnder);
+          float effLight = uIsLight * (1.0 - waterDark);
+
           // On Light paper (Riso / Botanical): dark shadows carry heavy dense ink,
           // sunlit facets thin out to fine stipple, while edges/splashes/thin droplets stay crisp!
           float lightPrintTone = clamp(1.02 - shadeRaw * 0.78 + smoothstep(0.18, 0.85, gradEnergy) * 0.28, 0.12, 0.98);
-          // Bright water splashes / bubbles / wind shards on light paper shouldn't disappear: keep them legible
-          if (uIsLight > 0.5 && cov < 0.78 && lum > 0.45){
+          if (effLight > 0.3 && cov < 0.78 && lum > 0.45){
             lightPrintTone = max(lightPrintTone, 0.42 + smoothstep(0.45, 0.95, lum) * 0.34);
           }
 
-          float glyphTone = (uIsLight > 0.5) ? lightPrintTone : shadeRaw;
+          float glyphTone = mix(shadeRaw, lightPrintTone, effLight);
           float dithered = clamp(glyphTone + bayer4(cell) * 0.075, 0.04, 0.99);
 
           // Choose between 8-angle x 4-weight directional flow strokes (living-ascii) and 5x7 ASCII density ramp
           float flowConf = coh * smoothstep(0.06, 0.34, gradEnergy);
           float glyphIdx;
           if (cov <= 0.035){
-            // Delicate bloom halo dots/stars outside geometry
             glyphIdx = bloomEnergy > 0.48 ? 44.0 : (bloomEnergy > 0.25 ? 2.0 : 1.0);
           } else if (flowConf > 0.28){
-            // 4 stroke weights (0..3) x 8 angles (0..7), starting at uStrokeBase (10)
             float wIdx = dithered < 0.24 ? 0.0 : (dithered < 0.50 ? 1.0 : (dithered < 0.76 ? 2.0 : 3.0));
             glyphIdx = uStrokeBase + wIdx * 8.0 + angleBin;
           } else {
-            // Smooth interior areas: crisp 5x7 bitmap ASCII ramp (. : - + = o * # @)
             glyphIdx = clamp(floor(1.0 + dithered * 8.99), 1.0, 9.0);
           }
 
@@ -958,21 +991,19 @@ function buildComposer(){
           float gCover = uCover[int(clamp(glyphIdx + 0.5, 0.0, 44.0))];
 
           // ---- Color System: 2-Tone base vs +Accents (2-3 curated accents) vs Chroma ----
-          vec3 toneInk;
-          if (uIsLight > 0.5){
-            // Subtractive ink ramp: delicate cool-slate mid-ink -> rich primary ink -> deep dark shadow ink
-            toneInk = mix(uShadowCol, uInkCol, smoothstep(0.15, 0.62, glyphTone));
-            toneInk = mix(toneInk, uHiCol, smoothstep(0.72, 0.96, glyphTone));
-          } else {
-            toneInk = mix(uShadowCol, uInkCol, smoothstep(0.08, 0.58, shadeRaw));
-            toneInk = mix(toneInk, uHiCol, smoothstep(0.68, 0.96, shadeRaw));
-          }
+          vec3 lightInk = mix(uShadowCol, uInkCol, smoothstep(0.15, 0.62, lightPrintTone));
+          lightInk = mix(lightInk, uHiCol, smoothstep(0.72, 0.96, lightPrintTone));
+          vec3 darkInk = mix(uShadowCol, uInkCol, smoothstep(0.08, 0.58, shadeRaw));
+          darkInk = mix(darkInk, uHiCol, smoothstep(0.68, 0.96, shadeRaw));
+          // Luminous ice-cyan/cream ink for light themes once submerged in deep dark water
+          vec3 deepWaterInk = mix(vec3(0.28, 0.62, 0.96), vec3(0.86, 0.94, 1.0), smoothstep(0.08, 0.62, shadeRaw));
+          deepWaterInk = mix(deepWaterInk, vec3(0.99, 0.98, 0.94), smoothstep(0.70, 0.96, shadeRaw));
+          vec3 toneInk = (uIsLight > 0.5) ? mix(lightInk, deepWaterInk, waterDark) : darkInk;
 
           vec3 finalInk = toneInk;
-          vec3 washTint = uTileCol;
+          vec3 washTint = mix(uTileCol, vec3(0.08, 0.30, 0.68), waterDark);
 
           if (uColorMode > 0.5 && uColorMode < 1.5){
-            // Organic hue cues from the real 3D kingfisher (orange breast/rim, turquoise wings/water, bright splashes)
             vec3 refC = mix(avgCol, rawCol, 0.52);
             float maxC = max(refC.r, max(refC.g, refC.b));
             float minC = min(refC.r, min(refC.g, refC.b));
@@ -983,31 +1014,36 @@ function buildComposer(){
             float coolCue = smoothstep(0.015, 0.18, (refC.b * 0.72 + refC.g * 0.48) - refC.r) * smoothstep(0.06, 0.36, sat);
             float popCue  = smoothstep(0.76, 1.02, lumLift) * (1.0 - warmCue * 0.5) * (1.0 - coolCue * 0.85);
 
-            float coolW = (uIsLight > 0.5) ? 0.94 : 0.80;
-            float warmW = (uIsLight > 0.5) ? 0.98 : 0.92;
-            finalInk = mix(finalInk, uAccentCool, coolCue * coolW);
-            finalInk = mix(finalInk, uAccentWarm, warmCue * warmW);
-            finalInk = mix(finalInk, uAccentPop,  popCue  * (uIsLight > 0.5 ? 0.45 : 0.82));
+            vec3 effCool = mix(uAccentCool, vec3(0.38, 0.90, 1.0), waterDark);
+            vec3 effWarm = mix(uAccentWarm, vec3(1.0, 0.45, 0.22), waterDark);
+            vec3 effPop  = mix(uAccentPop,  vec3(1.0, 0.95, 0.78), waterDark);
 
-            // Keep deep shadows richly anchored in dark ink on light paper while midtones/highlights stay electric
-            if (uIsLight > 0.5){
-              finalInk = mix(finalInk, uHiCol, smoothstep(0.84, 1.0, glyphTone) * 0.52);
+            float coolW = (effLight > 0.5) ? 0.94 : 0.82;
+            float warmW = (effLight > 0.5) ? 0.98 : 0.94;
+            finalInk = mix(finalInk, effCool, coolCue * coolW);
+            finalInk = mix(finalInk, effWarm, warmCue * warmW);
+            finalInk = mix(finalInk, effPop,  popCue  * (effLight > 0.5 ? 0.45 : 0.82));
+
+            if (effLight > 0.2){
+              finalInk = mix(finalInk, uHiCol, smoothstep(0.84, 1.0, glyphTone) * 0.52 * effLight);
             }
 
-            washTint = mix(uTileCol, uAccentCool, coolCue * (uIsLight > 0.5 ? 0.74 : 0.30));
-            washTint = mix(washTint, uAccentWarm, warmCue * (uIsLight > 0.5 ? 0.76 : 0.36));
+            washTint = mix(washTint, effCool, coolCue * mix(0.34, 0.74, effLight));
+            washTint = mix(washTint, effWarm, warmCue * mix(0.42, 0.76, effLight));
           } else if (uColorMode >= 1.5){
             vec3 vivid = avgCol / max(0.07, max(avgCol.r, max(avgCol.g, avgCol.b)));
-            finalInk = mix(toneInk, vivid * (uIsLight > 0.5 ? 0.72 : 1.0), 0.86);
-            washTint = mix(uTileCol, vivid * (uIsLight > 0.5 ? 0.88 : 0.45), 0.48);
+            finalInk = mix(toneInk, vivid * (effLight > 0.5 ? 0.72 : 1.0), 0.86);
+            washTint = mix(washTint, vivid * (effLight > 0.5 ? 0.88 : 0.48), 0.48);
           }
 
-          // Coverage-compensated cell wash behind the crisp 5x7 glyph (richer Risograph overprint wash on light paper)
+          // Coverage-compensated cell wash behind the crisp 5x7 glyph
           float coverComp = clamp(1.0 - gCover * 0.58, 0.42, 1.0);
-          float washOp = cov * coverComp * (uIsLight > 0.5 ? (0.16 + 0.30 * glyphTone) : (0.16 + 0.28 * shadeRaw));
+          float washOp = cov * coverComp * (effLight > 0.5 ? (0.16 + 0.30 * glyphTone) : (0.18 + 0.30 * shadeRaw));
           float glyphOp = gMask * (cov > 0.035 ? (0.90 + 0.10 * glyphTone) : bloomEnergy * 0.65);
 
-          vec3 baseBg = mix(uBg, uBgDeep, uUnder * 0.7);
+          vec3 shallowDeepBg = clamp(uBgDeep * 2.2 + vec3(0.03, 0.08, 0.14), 0.0, 1.0);
+          vec3 waterBg = mix(shallowDeepBg, uBgDeep, smoothstep(0.10, 0.95, uUnder));
+          vec3 baseBg = mix(uBg, waterBg, smoothstep(0.02, 0.28, uUnder));
           vec3 cellBg = mix(baseBg, washTint, clamp(washOp, 0.0, 0.66));
           vec3 outRgb = mix(cellBg, finalInk, clamp(glyphOp, 0.0, 1.0));
           float outAlpha = clamp(max(cov * 0.94, glyphOp), 0.0, 1.0);
@@ -1033,9 +1069,11 @@ function buildComposer(){
           float band = smoothstep(0.66, 0.96, wave);
           if (band > 0.05){
             float wGlyph = band > 0.65 ? 43.0 : (band > 0.30 ? 42.0 : 1.0);
-            float ga = sampleGlyph(wGlyph, localUv) * band * uUnder * (uIsLight > 0.5 ? 0.45 : 0.40);
+            float ga = sampleGlyph(wGlyph, localUv) * band * uUnder * 0.36;
             if (ga > 0.02){
-              vec3 wCol = (uColorMode > 0.5) ? mix(uInkCol, uAccentCool, 0.65) : uInkCol;
+              vec3 wCol = (uIsLight > 0.5)
+                ? mix(uAccentCool, vec3(0.45, 0.84, 1.0), smoothstep(0.15, 0.55, uUnder))
+                : ((uColorMode > 0.5) ? mix(uInkCol, uAccentCool, 0.65) : uInkCol);
               ambCol = wCol;
               ambAlpha = max(ambAlpha, ga);
             }
@@ -1881,10 +1919,14 @@ const _catchPos = new THREE.Vector3(), _catchQuat = new THREE.Quaternion(), _pre
 const _rightW = new THREE.Vector3(), _upW = new THREE.Vector3();
 function updateWater(dt, t){
   const w = cur.water, surfY = -1.28 + w * 2.6;
-  const underAmt = sstep(0.4, 0.62, w);
-  currentUnder = underAmt;
-  deepEl.style.opacity = (underAmt * 0.92).toFixed(3);
-  rim.intensity = 1.9 - underAmt * 1.1; key.intensity = 2.7 - underAmt * 0.45;
+  // Continuous depth curve: fades into ocean blue right after crossing the surface, then deepens darker down to 1.66m
+  const waterFade = sstep(0.32, 0.56, w);
+  const depthFrac = Math.min(1, Math.max(0, (w - 0.34) / 0.66));
+  currentUnder = depthFrac;
+  deepEl.style.opacity = waterFade.toFixed(3);
+  document.documentElement.style.setProperty('--submerged', waterFade.toFixed(3));
+  document.documentElement.style.setProperty('--under', depthFrac.toFixed(3));
+  rim.intensity = 1.9 - depthFrac * 0.85; key.intensity = 2.7 - depthFrac * 0.35;
   surface.visible = w > 0.02 && w < 0.98;
   surface.position.set(0, surfY, 0); surface.rotation.y = t * 0.04;
   const exiting = storyT >= T_EXIT && T_EXIT > 0;
