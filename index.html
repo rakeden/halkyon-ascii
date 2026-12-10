@@ -10,28 +10,28 @@
 /* Layout: copy column on the left, scroll-driven kingfisher rendered through a live WebGL ASCII shader across the viewport. */
 :root{
   color-scheme: light;
-  --ink:#f3efe6;
-  --ink-lift:#fbf8f2;
-  --deep-top:#d8e5f0;
-  --deep-mid:#c3d6e8;
-  --deep-bot:#adc5de;
-  --text:#10224d;
-  --muted:#4b5e85;
-  --teal:#166fb2;
-  --accent:#df4324;
-  --word-stroke:rgba(16,38,94,.11);
-  --word-hot-stroke:rgba(223,67,36,.22);
-  --copy-veil:rgba(243,239,230,.88);
-  --copy-veil-mid:rgba(243,239,230,.52);
-  --copy-veil-0:rgba(243,239,230,0);
-  --top-fade:rgba(243,239,230,.95);
-  --top-fade-0:rgba(243,239,230,0);
-  --footer-bg:rgba(236,231,219,.92);
-  --line:rgba(16,34,77,.15);
-  --grid-line:rgba(16,34,77,.045);
+  --ink:#f5f0e5;
+  --ink-lift:#fcf9f2;
+  --deep-top:#c8dff5;
+  --deep-mid:#b0d0ef;
+  --deep-bot:#96bee6;
+  --text:#0a2266;
+  --muted:#3e588f;
+  --teal:#0072d6;
+  --accent:#f23f16;
+  --word-stroke:rgba(8,50,168,.12);
+  --word-hot-stroke:rgba(242,63,22,.26);
+  --copy-veil:rgba(245,240,229,.88);
+  --copy-veil-mid:rgba(245,240,229,.52);
+  --copy-veil-0:rgba(245,240,229,0);
+  --top-fade:rgba(245,240,229,.95);
+  --top-fade-0:rgba(245,240,229,0);
+  --footer-bg:rgba(238,232,219,.92);
+  --line:rgba(10,34,102,.16);
+  --grid-line:rgba(10,34,102,.045);
   --cta-text:#fffaf2;
-  --dock-bg:rgba(250,247,240,.86);
-  --dock-border:rgba(16,34,77,.18);
+  --dock-bg:rgba(252,249,242,.88);
+  --dock-border:rgba(10,34,102,.20);
   --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
   --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -347,43 +347,43 @@ import { SavePass } from 'three/addons/postprocessing/SavePass.js';
 const PALETTES = [
   {
     id: 'riso', name: 'Riso Paper', light: true,
-    // Tactile cotton paper + Prussian blue ink + Riso vermilion, cerulean & ochre accents
-    swatches: ['#f3efe6', '#112b6b', '#df4324', '#167ec2'],
+    // Tactile cotton paper + electric Riso ultramarine, fluorescent vermilion, cerulean & sunflower inks
+    swatches: ['#f5f0e5', '#0832a8', '#ff4214', '#0095d9'],
     css: {
-      '--ink': '#f3efe6', '--ink-lift': '#fbf8f2',
-      '--deep-top': '#d8e5f0', '--deep-mid': '#c3d6e8', '--deep-bot': '#adc5de',
-      '--text': '#10224d', '--muted': '#4b5e85', '--teal': '#166fb2', '--accent': '#df4324',
-      '--word-stroke': 'rgba(16,38,94,.11)', '--word-hot-stroke': 'rgba(223,67,36,.22)',
-      '--copy-veil': 'rgba(243,239,230,.88)', '--copy-veil-mid': 'rgba(243,239,230,.52)', '--copy-veil-0': 'rgba(243,239,230,0)',
-      '--top-fade': 'rgba(243,239,230,.95)', '--top-fade-0': 'rgba(243,239,230,0)',
-      '--footer-bg': 'rgba(236,231,219,.92)', '--line': 'rgba(16,34,77,.15)', '--grid-line': 'rgba(16,34,77,.045)',
-      '--cta-text': '#fffaf2', '--dock-bg': 'rgba(250,247,240,.86)', '--dock-border': 'rgba(16,34,77,.18)'
+      '--ink': '#f5f0e5', '--ink-lift': '#fcf9f2',
+      '--deep-top': '#c8dff5', '--deep-mid': '#b0d0ef', '--deep-bot': '#96bee6',
+      '--text': '#0a2266', '--muted': '#3e588f', '--teal': '#0072d6', '--accent': '#f23f16',
+      '--word-stroke': 'rgba(8,50,168,.12)', '--word-hot-stroke': 'rgba(242,63,22,.26)',
+      '--copy-veil': 'rgba(245,240,229,.88)', '--copy-veil-mid': 'rgba(245,240,229,.52)', '--copy-veil-0': 'rgba(245,240,229,0)',
+      '--top-fade': 'rgba(245,240,229,.95)', '--top-fade-0': 'rgba(245,240,229,0)',
+      '--footer-bg': 'rgba(238,232,219,.92)', '--line': 'rgba(10,34,102,.16)', '--grid-line': 'rgba(10,34,102,.045)',
+      '--cta-text': '#fffaf2', '--dock-bg': 'rgba(252,249,242,.88)', '--dock-border': 'rgba(10,34,102,.20)'
     },
     gl: {
-      bg: '#f3efe6', bgDeep: '#c9d9e8', grid: '#899fc2',
-      tile: '#d5dfed', shadow: '#5f79ad', ink: '#143073', hi: '#081438',
-      accentWarm: '#de3f21', accentCool: '#0f79bd', accentPop: '#bf7911',
+      bg: '#f5f0e5', bgDeep: '#b8d4f0', grid: '#6d8fd1',
+      tile: '#8fbaff', shadow: '#1d5ce0', ink: '#0834b5', hi: '#041866',
+      accentWarm: '#ff3d10', accentCool: '#0093e0', accentPop: '#f29500',
       fog: 0x162438
     }
   },
   {
     id: 'botanical', name: 'Botanical', light: true,
-    // Warm alabaster paper + deep forest moss ink + living-ascii meadow olive, kingfisher teal & terracotta accents
-    swatches: ['#f4f3ec', '#193b25', '#5d9e24', '#d95a2b'],
+    // Warm alabaster paper + vivid forest pine ink + meadow chartreuse, kingfisher teal & terracotta accents
+    swatches: ['#f4f3ec', '#124a26', '#5cb514', '#eb531e'],
     css: {
       '--ink': '#f4f3ec', '--ink-lift': '#faf9f3',
-      '--deep-top': '#d4e6e2', '--deep-mid': '#bed8d3', '--deep-bot': '#a6c7c2',
-      '--text': '#142e1d', '--muted': '#4c6654', '--teal': '#1b7f78', '--accent': '#d95a2b',
-      '--word-stroke': 'rgba(25,59,37,.11)', '--word-hot-stroke': 'rgba(217,90,43,.22)',
+      '--deep-top': '#c8e3dc', '--deep-mid': '#b0d5cc', '--deep-bot': '#95c4b9',
+      '--text': '#10381e', '--muted': '#42664e', '--teal': '#0b8c80', '--accent': '#eb531e',
+      '--word-stroke': 'rgba(18,74,38,.12)', '--word-hot-stroke': 'rgba(235,83,30,.24)',
       '--copy-veil': 'rgba(244,243,236,.88)', '--copy-veil-mid': 'rgba(244,243,236,.52)', '--copy-veil-0': 'rgba(244,243,236,0)',
       '--top-fade': 'rgba(244,243,236,.95)', '--top-fade-0': 'rgba(244,243,236,0)',
-      '--footer-bg': 'rgba(235,234,225,.92)', '--line': 'rgba(20,46,29,.15)', '--grid-line': 'rgba(20,46,29,.045)',
-      '--cta-text': '#fbfaf5', '--dock-bg': 'rgba(249,248,242,.88)', '--dock-border': 'rgba(20,46,29,.18)'
+      '--footer-bg': 'rgba(235,234,225,.92)', '--line': 'rgba(16,56,30,.15)', '--grid-line': 'rgba(16,56,30,.045)',
+      '--cta-text': '#fbfaf5', '--dock-bg': 'rgba(249,248,242,.88)', '--dock-border': 'rgba(16,56,30,.18)'
     },
     gl: {
-      bg: '#f4f3ec', bgDeep: '#c5dcd7', grid: '#849e8a',
-      tile: '#d6e3d3', shadow: '#547d5a', ink: '#1a4228', hi: '#0a1f12',
-      accentWarm: '#d95626', accentCool: '#14827a', accentPop: '#5b9c1f',
+      bg: '#f4f3ec', bgDeep: '#b8d9d2', grid: '#6e997a',
+      tile: '#a6d9a2', shadow: '#288547', ink: '#124f27', hi: '#072613',
+      accentWarm: '#f04e18', accentCool: '#009488', accentPop: '#64bd15',
       fog: 0x16291e
     }
   },
@@ -833,30 +833,36 @@ function buildComposer(){
             float minC = min(refC.r, min(refC.g, refC.b));
             float sat = (maxC - minC) / max(maxC, 0.001);
 
-            float warmCue = smoothstep(0.03, 0.25, refC.r - refC.b) * smoothstep(0.10, 0.48, sat);
-            float coolCue = smoothstep(0.02, 0.21, (refC.b * 0.72 + refC.g * 0.48) - refC.r) * smoothstep(0.08, 0.44, sat);
-            float popCue  = smoothstep(0.74, 1.02, lumLift) * (1.0 - warmCue * 0.35);
+            float warmCue = smoothstep(0.02, 0.21, refC.r - refC.b) * smoothstep(0.08, 0.40, sat);
+            float coolCue = smoothstep(0.015, 0.18, (refC.b * 0.72 + refC.g * 0.48) - refC.r) * smoothstep(0.06, 0.36, sat);
+            float popCue  = smoothstep(0.76, 1.02, lumLift) * (1.0 - warmCue * 0.5) * (1.0 - coolCue * 0.85);
 
-            finalInk = mix(finalInk, uAccentCool, coolCue * 0.80);
-            finalInk = mix(finalInk, uAccentWarm, warmCue * 0.92);
-            finalInk = mix(finalInk, uAccentPop,  popCue  * (uIsLight > 0.5 ? 0.65 : 0.82));
+            float coolW = (uIsLight > 0.5) ? 0.94 : 0.80;
+            float warmW = (uIsLight > 0.5) ? 0.98 : 0.92;
+            finalInk = mix(finalInk, uAccentCool, coolCue * coolW);
+            finalInk = mix(finalInk, uAccentWarm, warmCue * warmW);
+            finalInk = mix(finalInk, uAccentPop,  popCue  * (uIsLight > 0.5 ? 0.45 : 0.82));
 
-            washTint = mix(uTileCol, uAccentCool, coolCue * (uIsLight > 0.5 ? 0.26 : 0.30));
-            washTint = mix(washTint, uAccentWarm, warmCue * (uIsLight > 0.5 ? 0.28 : 0.36));
+            // Keep deep shadows richly anchored in dark ink on light paper while midtones/highlights stay electric
+            if (uIsLight > 0.5){
+              finalInk = mix(finalInk, uHiCol, smoothstep(0.84, 1.0, glyphTone) * 0.52);
+            }
+
+            washTint = mix(uTileCol, uAccentCool, coolCue * (uIsLight > 0.5 ? 0.74 : 0.30));
+            washTint = mix(washTint, uAccentWarm, warmCue * (uIsLight > 0.5 ? 0.76 : 0.36));
           } else if (uColorMode >= 1.5){
             vec3 vivid = avgCol / max(0.07, max(avgCol.r, max(avgCol.g, avgCol.b)));
-            finalInk = mix(toneInk, vivid * (uIsLight > 0.5 ? 0.68 : 1.0), 0.84);
-            washTint = mix(uTileCol, vivid * (uIsLight > 0.5 ? 0.85 : 0.45), 0.38);
+            finalInk = mix(toneInk, vivid * (uIsLight > 0.5 ? 0.72 : 1.0), 0.86);
+            washTint = mix(uTileCol, vivid * (uIsLight > 0.5 ? 0.88 : 0.45), 0.48);
           }
 
-          // Coverage-compensated cell wash behind the crisp 5x7 glyph (like living-ascii's per-cell energy balance)
-          // Lighter glyphs get a touch more wash, heavier glyphs let paper/backdrop breathe cleanly
-          float coverComp = clamp(1.0 - gCover * 0.65, 0.35, 1.0);
-          float washOp = cov * coverComp * (uIsLight > 0.5 ? (0.09 + 0.22 * glyphTone) : (0.16 + 0.28 * shadeRaw));
-          float glyphOp = gMask * (cov > 0.035 ? (0.88 + 0.12 * glyphTone) : bloomEnergy * 0.62);
+          // Coverage-compensated cell wash behind the crisp 5x7 glyph (richer Risograph overprint wash on light paper)
+          float coverComp = clamp(1.0 - gCover * 0.58, 0.42, 1.0);
+          float washOp = cov * coverComp * (uIsLight > 0.5 ? (0.16 + 0.30 * glyphTone) : (0.16 + 0.28 * shadeRaw));
+          float glyphOp = gMask * (cov > 0.035 ? (0.90 + 0.10 * glyphTone) : bloomEnergy * 0.65);
 
           vec3 baseBg = mix(uBg, uBgDeep, uUnder * 0.7);
-          vec3 cellBg = mix(baseBg, washTint, clamp(washOp, 0.0, 0.62));
+          vec3 cellBg = mix(baseBg, washTint, clamp(washOp, 0.0, 0.66));
           vec3 outRgb = mix(cellBg, finalInk, clamp(glyphOp, 0.0, 1.0));
           float outAlpha = clamp(max(cov * 0.94, glyphOp), 0.0, 1.0);
           if (cov <= 0.035){
