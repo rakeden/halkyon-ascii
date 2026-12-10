@@ -12,32 +12,32 @@
   color-scheme: light;
   --under:0;
   --submerged:0;
-  --ink:#f5f0e5;
-  --ink-lift:#fcf9f2;
-  --deep-top:#286eb8;
-  --deep-mid:#134488;
-  --deep-bot:#072154;
-  --deep-abyss-top:#051a45;
-  --deep-abyss-mid:#020d2b;
-  --deep-abyss-bot:#010514;
-  --text:#0a2266;
-  --muted:#3e588f;
-  --teal:#0072d6;
-  --accent:#f23f16;
-  --water-text:#f5f0e5;
-  --water-muted:#b9d4f2;
-  --water-teal:#63e5ff;
-  --word-stroke:rgba(8,50,168,.12);
-  --word-hot-stroke:rgba(242,63,22,.26);
-  --copy-veil:rgba(245,240,229,.88);
-  --copy-veil-mid:rgba(245,240,229,.52);
-  --copy-veil-0:rgba(245,240,229,0);
-  --footer-bg:rgba(238,232,219,.92);
-  --line:rgba(10,34,102,.16);
-  --grid-line:rgba(10,34,102,.045);
-  --cta-text:#fffaf2;
-  --dock-bg:rgba(252,249,242,.88);
-  --dock-border:rgba(10,34,102,.20);
+  --ink:#f4f6f5;
+  --ink-lift:#fbfdfc;
+  --deep-top:#125c75;
+  --deep-mid:#083754;
+  --deep-bot:#031c33;
+  --deep-abyss-top:#052238;
+  --deep-abyss-mid:#021226;
+  --deep-abyss-bot:#010612;
+  --text:#092433;
+  --muted:#426170;
+  --teal:#008c99;
+  --accent:#eb6424;
+  --water-text:#eef5f6;
+  --water-muted:#a4ccd4;
+  --water-teal:#6fe0d4;
+  --word-stroke:rgba(9,36,51,.11);
+  --word-hot-stroke:rgba(235,100,36,.26);
+  --copy-veil:rgba(244,246,245,.88);
+  --copy-veil-mid:rgba(244,246,245,.52);
+  --copy-veil-0:rgba(244,246,245,0);
+  --footer-bg:rgba(236,240,239,.92);
+  --line:rgba(9,36,51,.15);
+  --grid-line:rgba(9,36,51,.045);
+  --cta-text:#fffaf5;
+  --dock-bg:rgba(250,252,251,.88);
+  --dock-border:rgba(9,36,51,.18);
   --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
   --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -272,7 +272,7 @@ html{scrollbar-color:var(--line) var(--ink);scrollbar-width:thin;caret-color:var
   <span class="bar-t"><span id="h-bar"></span></span>
   <span>T <b id="h-t">00.0</b> s</span>
   <span class="opt">Depth <b id="h-depth">0.00</b> m</span>
-  <span class="opt">Shader <b id="h-shader">ASCII · Riso Paper</b></span>
+  <span class="opt">Shader <b id="h-shader">ASCII · Halcyon (Chroma)</b></span>
 </div>
 <div id="status" role="status">Loading the kingfisher…</div>
 
@@ -366,7 +366,7 @@ html{scrollbar-color:var(--line) var(--ink);scrollbar-width:thin;caret-color:var
     <div class="dock-grp" id="pal-group" role="group" aria-label="Color palette"></div>
     <span class="dock-sep" aria-hidden="true"></span>
     <div class="dock-grp" role="group" aria-label="Color system">
-      <button class="chip-btn" id="btn-mode" type="button" title="Toggle between 2-color shading and 2–3 extra accent colors (C)">+Accents</button>
+      <button class="chip-btn" id="btn-mode" type="button" title="Toggle between 3D Source Chroma, +Accents, and 2-Tone shading (C)">Chroma</button>
       <button class="chip-btn" id="btn-cell" type="button" title="Cycle ASCII detail resolution (G)">Fine</button>
       <button class="chip-btn" id="btn-ascii" type="button" aria-pressed="true" title="Compare WebGL ASCII shader vs original 3D (A)">ASCII</button>
     </div>
@@ -388,8 +388,30 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SavePass } from 'three/addons/postprocessing/SavePass.js';
 
-// ---- Curated 1–2 tone + accent palettes (Light Paper defaults first, plus Botanical & Dark editions) ----
+// ---- Curated palettes (Light Halcyon default, plus Riso Paper, Botanical, Cobalt & Phosphor) ----
 const PALETTES = [
+  {
+    id: 'halcyon', name: 'Halcyon', light: true,
+    // Light sea-salt paper -> deep ocean abyss + kingfisher teal, warm copper & sun gold accents
+    swatches: ['#f4f6f5', '#008c99', '#eb6424', '#083b4d'],
+    css: {
+      '--ink': '#f4f6f5', '--ink-lift': '#fbfdfc',
+      '--deep-top': '#125c75', '--deep-mid': '#083754', '--deep-bot': '#031c33',
+      '--deep-abyss-top': '#052238', '--deep-abyss-mid': '#021226', '--deep-abyss-bot': '#010612',
+      '--text': '#092433', '--muted': '#426170', '--teal': '#008c99', '--accent': '#eb6424',
+      '--water-text': '#eef5f6', '--water-muted': '#a4ccd4', '--water-teal': '#6fe0d4',
+      '--word-stroke': 'rgba(9,36,51,.11)', '--word-hot-stroke': 'rgba(235,100,36,.26)',
+      '--copy-veil': 'rgba(244,246,245,.88)', '--copy-veil-mid': 'rgba(244,246,245,.52)', '--copy-veil-0': 'rgba(244,246,245,0)',
+      '--footer-bg': 'rgba(236,240,239,.92)', '--line': 'rgba(9,36,51,.15)', '--grid-line': 'rgba(9,36,51,.045)',
+      '--cta-text': '#fffaf5', '--dock-bg': 'rgba(250,252,251,.88)', '--dock-border': 'rgba(9,36,51,.18)'
+    },
+    gl: {
+      bg: '#f4f6f5', bgDeep: '#021024', grid: '#5e8896',
+      tile: '#7dc9d4', shadow: '#14697a', ink: '#083b4d', hi: '#041a26',
+      accentWarm: '#eb6424', accentCool: '#009eb0', accentPop: '#e8a220',
+      fog: 0x041626
+    }
+  },
   {
     id: 'riso', name: 'Riso Paper', light: true,
     // Tactile cotton paper + electric Riso ultramarine, fluorescent vermilion, cerulean & sunflower inks
@@ -457,28 +479,6 @@ const PALETTES = [
     }
   },
   {
-    id: 'halcyon', name: 'Halcyon', light: false,
-    // Deep ocean slate + kingfisher teal 2-tone + warm copper chest & sun gold accents
-    swatches: ['#06131c', '#74e6db', '#ff8a3d', '#ffe3a3'],
-    css: {
-      '--ink': '#050d15', '--ink-lift': '#0e2434',
-      '--deep-top': '#0b3a63', '--deep-mid': '#062246', '--deep-bot': '#020c1e',
-      '--deep-abyss-top': '#05223d', '--deep-abyss-mid': '#03132b', '--deep-abyss-bot': '#010612',
-      '--text': '#eef3f4', '--muted': '#9db2bd', '--teal': '#6fe0d4', '--accent': '#ff8a3d',
-      '--water-text': '#eef3f4', '--water-muted': '#9db2bd', '--water-teal': '#6fe0d4',
-      '--word-stroke': 'rgba(111,224,212,.20)', '--word-hot-stroke': 'rgba(255,138,61,.30)',
-      '--copy-veil': 'rgba(5,13,21,.84)', '--copy-veil-mid': 'rgba(5,13,21,.50)', '--copy-veil-0': 'rgba(5,13,21,0)',
-      '--footer-bg': 'rgba(5,13,21,.9)', '--line': 'rgba(238,243,244,.15)', '--grid-line': 'rgba(238,243,244,.04)',
-      '--cta-text': '#1a0d02', '--dock-bg': 'rgba(5,14,22,.82)', '--dock-border': 'rgba(111,224,212,.22)'
-    },
-    gl: {
-      bg: '#06121c', bgDeep: '#021024', grid: '#316a82',
-      tile: '#0e364a', shadow: '#267887', ink: '#85ebe0', hi: '#f2ffff',
-      accentWarm: '#ff8a3d', accentCool: '#38d8e8', accentPop: '#ffe6a6',
-      fog: 0x050d15
-    }
-  },
-  {
     id: 'phosphor', name: 'Phosphor', light: false,
     // Warm amber CRT terminal 2-tone + burnt copper & jade-mint accents
     swatches: ['#0c0905', '#f5a836', '#ff5f2e', '#6de6b8'],
@@ -510,14 +510,14 @@ const DETAIL_MODES = [
   { label: 'Bold',  w: 8, h: 11, native: false }   // 16x22 device px on Retina
 ];
 const COLOR_MODES = [
+  { id: 2, label: 'Chroma', desc: '3D Source Chroma' },
   { id: 1, label: '+Accents', desc: '2-Tone + 3 Accents' },
-  { id: 0, label: '2-Tone', desc: 'Strict 2-Color Shading' },
-  { id: 2, label: 'Chroma', desc: '3D Source Chroma' }
+  { id: 0, label: '2-Tone', desc: 'Strict 2-Color Shading' }
 ];
 
 const asciiState = {
-  palIdx: 0,     // Default: Riso Paper (Light)
-  modeIdx: 0,    // Default: +Accents (2-tone base + 3 curated accents)
+  palIdx: 0,     // Default: Halcyon (Light sea-salt paper -> deep ocean abyss)
+  modeIdx: 0,    // Default: Chroma (3D Source Chroma with sculptural shading)
   cellIdx: 0,    // Default: Micro (native 1:1 5x7 device-pixel living-ascii engraving!)
   enabled: true
 };
@@ -1045,9 +1045,13 @@ function buildComposer(){
             washTint = mix(washTint, coolWash, coolCue * mix(0.34, 0.76, effLight));
             washTint = mix(washTint, warmWash, warmCue * mix(0.42, 0.76, effLight));
           } else if (uColorMode >= 1.5){
-            vec3 vivid = avgCol / max(0.07, max(avgCol.r, max(avgCol.g, avgCol.b)));
-            finalInk = mix(toneInk, vivid * (effLight > 0.5 ? (0.84 - 0.48 * smoothstep(0.4, 0.95, lightPrintTone)) : (0.35 + 0.65 * shadeRaw)), 0.86);
-            washTint = mix(washTint, vivid * (effLight > 0.5 ? 0.82 : 0.42), 0.48);
+            vec3 srcC = mix(avgCol, rawCol, 0.35);
+            vec3 vivid = srcC / max(0.06, max(srcC.r, max(srcC.g, srcC.b)));
+            float lightShade = 0.88 - 0.56 * smoothstep(0.32, 0.95, lightPrintTone);
+            float darkShade = 0.38 + 0.62 * smoothstep(0.04, 0.78, shadeRaw);
+            vec3 chromaInk = vivid * (effLight > 0.5 ? lightShade : darkShade);
+            finalInk = mix(toneInk, chromaInk, effLight > 0.5 ? 0.90 : 0.88);
+            washTint = mix(washTint, vivid * (effLight > 0.5 ? (0.94 - 0.38 * smoothstep(0.4, 0.95, lightPrintTone)) : 0.48), 0.56);
           }
 
           // Coverage-compensated cell wash: airy on sunlit facets, deeper & richer in shadows
@@ -1333,7 +1337,7 @@ const POSES = {
   perch: { flap: 0,    lift: 0,    wrist: 0,    fold: 0,   sweep: 0,    pitch: 0.08,  speed: 1,   tuck: 0,    grip: 1,   look: 0,   perch: 1, rise: 0, lock: 0, hp: 0, twist: 0, streak: 0, wind: 0, dwind: 0, fish: 0, wet: 0, tuckw: 1, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: PERCH_YAW, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 },
   hover: { flap: 1,    lift: 0.15, wrist: 0,    fold: 0,   sweep: 0,    pitch: 0.05, speed: 9,   tuck: 0.25, grip: 0.2, look: 0.6, perch: 0, rise: 0.1, lock: 0, hp: 0, twist: 0, streak: 0, wind: 0, dwind: 0, fish: 0, wet: 0, tuckw: 0, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: 0, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 },
   dive:  { flap: 0.04, lift: 0,    wrist: 0,    fold: 1,   sweep: 0.35, pitch: 2.15, speed: 14,  tuck: 1,    grip: 0.6, look: 0,   perch: 0, rise: -0.07, lock: 0, hp: 0, twist: 0, streak: 0, wind: 0, dwind: 0, fish: 0, wet: 0, tuckw: 0, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: 0, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 },
-  glide: { flap: 0.08, lift: 0.12, wrist: 0.04, fold: 0,   sweep: 0.13, pitch: 0.92, speed: 1.5, tuck: 1,    grip: 0.6, look: 0,   perch: 0, rise: 0.02, lock: 1, hp: -0.5, twist: 0, streak: 0, wind: 1, dwind: 0, fish: 0, wet: 0, tuckw: 0, back: 0, neck: 0, open: 0, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: 0, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 }
+  glide: { flap: 0.08, lift: 0.14, wrist: 0.04, fold: 0,   sweep: 0.12, pitch: 0.42, speed: 1.5, tuck: 1,    grip: 0.6, look: 0,   perch: 0, rise: 0.12, lock: 1, hp: -0.58, twist: 0, streak: 0, wind: 1, dwind: 0, fish: 1, wet: 0, tuckw: 0, back: 0, neck: 0, open: 0.20, bank: 0, water: 0, bub: 0, prey: 0, shake: 0, tailIn: 0, yaw: 0, slow: 0, tuckd: 0, bp: 0, bodyShiver: 0, wingShiver: 0 }
 };
 
 const TUCK = { d: [0.05, -0.8, -0.6], f: [0, 0.2, -1], sA: 0.75, sB: 0.6, sY: 0.5, sZ: 0.12 };
@@ -1394,11 +1398,11 @@ const RISE_KEYS = [
   { t: 1.98, e: 'inOutCubic', v: { bodyShiver: 0.08, wingShiver: 0.56, lift: 0.20, wrist: -0.08, wet: 0.22 } },
   { t: 2.10, e: 'outCubic',   v: { bodyShiver: 0.0, wingShiver: 0.0, lift: 0.16, wrist: -0.10, wet: 0.04 } },
   // Post-shake climbing strokes: full asymmetric upstroke -> deep downward power-strokes gaining height & forward speed
-  { t: 2.36, e: 'inOutCubic', v: { pitch: -0.10, rise: 0.12, lift: 0.82, wrist: -0.60, sweep: 0.28, back: 0.06, wet: 0, open: 0.24 } },
-  { t: 2.68, e: 'outCubic',   v: { pitch: 0.04,  rise: 0.16, lift: -0.84, wrist: 0.22, sweep: -0.14, back: -0.10, hp: -0.40, open: 0.18 } },
-  { t: 2.98, e: 'inOutCubic', v: { pitch: 0.18,  rise: 0.12, lift: 0.74, wrist: -0.56, sweep: 0.28, back: 0.06, bank: -0.05, yaw: 0.05, open: 0.12 } },
-  { t: 3.30, e: 'outCubic',   v: { pitch: 0.32,  rise: 0.14, lift: -0.76, wrist: 0.20, sweep: -0.12, back: -0.08, bank: -0.09, yaw: 0.09, wind: 0.18, open: 0.06 } },
-  { t: 3.60, e: 'inOutCubic', v: { pitch: 0.44,  rise: 0.10, lift: 0.64, wrist: -0.48, sweep: 0.24, back: 0.04, bank: -0.11, yaw: 0.11, wind: 0.30, open: 0.04, fish: 0.72 } }
+  { t: 2.36, e: 'inOutCubic', v: { pitch: -0.10, rise: 0.12, lift: 0.82, wrist: -0.60, sweep: 0.28, back: 0.06, wet: 0, open: 0.22 } },
+  { t: 2.68, e: 'outCubic',   v: { pitch: -0.02, rise: 0.16, lift: -0.84, wrist: 0.22, sweep: -0.14, back: -0.10, hp: -0.44, open: 0.20 } },
+  { t: 2.98, e: 'inOutCubic', v: { pitch: 0.06,  rise: 0.14, lift: 0.74, wrist: -0.56, sweep: 0.28, back: 0.06, bank: -0.05, yaw: 0.05, open: 0.20 } },
+  { t: 3.30, e: 'outCubic',   v: { pitch: 0.14,  rise: 0.16, lift: -0.76, wrist: 0.20, sweep: -0.12, back: -0.08, bank: -0.08, yaw: 0.08, wind: 0.22, open: 0.20 } },
+  { t: 3.60, e: 'inOutCubic', v: { pitch: 0.22,  rise: 0.14, lift: 0.64, wrist: -0.48, sweep: 0.24, back: 0.04, bank: -0.09, yaw: 0.09, wind: 0.34, open: 0.20, fish: 1 } }
 ];
 // Catch: pierce surface -> track darting fish -> crosswise mid-body strike -> smooth aerodynamic underwater J-turn curve toward surface
 const CATCH_KEYS = [
@@ -1420,13 +1424,13 @@ const SEGMENTS = [
   { id: 'dive',  len: 4.3, keys: DIVE_KEYS },
   { id: 'catch', len: 3.4, keys: CATCH_KEYS },
   { id: 'rise',  len: 3.6, keys: RISE_KEYS },
-  // Calm transition: 3 full decelerating wingbeat cycles (deep extended downstrokes -> high folded upstrokes) settling smoothly into serene glide
+  // Calm transition: 3 full decelerating wingbeat cycles settling smoothly into an upward-directed triumphant glide with fish in beak
   { id: 'glide', len: 3.0, keys: [
-    { t: 0.38, e: 'outCubic',   v: { pitch: 0.56, bank: -0.10, yaw: 0.10, rise: 0.11, lift: -0.82, wrist: 0.22, sweep: -0.10, back: -0.08, flap: 0.08, speed: 6, hp: -0.45, open: 0, fish: 0.25, wind: 0.48, bodyShiver: 0, wingShiver: 0, wet: 0 } },
-    { t: 0.78, e: 'inOutCubic', v: { pitch: 0.68, bank: -0.07, yaw: 0.07, rise: 0.06, lift: 0.84,  wrist: -0.58, sweep: 0.26, back: 0.06, fish: 0, wind: 0.62 } },
-    { t: 1.20, e: 'outCubic',   v: { pitch: 0.78, bank: -0.04, yaw: 0.04, rise: 0.08, lift: -0.64, wrist: 0.16, sweep: -0.04, back: -0.05, wind: 0.76 } },
-    { t: 1.64, e: 'inOutCubic', v: { pitch: 0.85, bank: -0.02, yaw: 0.02, rise: 0.04, lift: 0.62,  wrist: -0.40, sweep: 0.22, back: 0.04, wind: 0.86 } },
-    { t: 2.06, e: 'outCubic',   v: { pitch: 0.90, bank: 0,     yaw: 0,    rise: 0.04, lift: -0.34, wrist: 0.10, sweep: 0.06, back: -0.02, wind: 0.94 } },
+    { t: 0.38, e: 'outCubic',   v: { pitch: 0.26, bank: -0.08, yaw: 0.08, rise: 0.15, lift: -0.82, wrist: 0.22, sweep: -0.10, back: -0.08, flap: 0.08, speed: 6, hp: -0.52, open: 0.20, fish: 1, wind: 0.48, bodyShiver: 0, wingShiver: 0, wet: 0 } },
+    { t: 0.78, e: 'inOutCubic', v: { pitch: 0.30, bank: -0.06, yaw: 0.06, rise: 0.12, lift: 0.84,  wrist: -0.58, sweep: 0.26, back: 0.06, fish: 1, open: 0.20, wind: 0.62 } },
+    { t: 1.20, e: 'outCubic',   v: { pitch: 0.34, bank: -0.04, yaw: 0.04, rise: 0.14, lift: -0.64, wrist: 0.16, sweep: -0.04, back: -0.05, wind: 0.76 } },
+    { t: 1.64, e: 'inOutCubic', v: { pitch: 0.38, bank: -0.02, yaw: 0.02, rise: 0.12, lift: 0.62,  wrist: -0.40, sweep: 0.22, back: 0.04, wind: 0.86 } },
+    { t: 2.06, e: 'outCubic',   v: { pitch: 0.40, bank: 0,     yaw: 0,    rise: 0.13, lift: -0.34, wrist: 0.10, sweep: 0.06, back: -0.02, wind: 0.94 } },
     { t: 2.60, e: 'inOutCubic', v: POSES.glide }
   ] }
 ];
@@ -1491,7 +1495,7 @@ for (let i = 0; i < SHARDS; i++){
   shardMesh.setColorAt(i, SHARD_COLORS[i % SHARD_COLORS.length]);
 }
 shardMesh.instanceColor.needsUpdate = true;
-const FLOW_GLIDE = new THREE.Vector3(0, 0.03, -1).normalize(), FLOW_DIVE = new THREE.Vector3(0, 0.93, -0.36).normalize();
+const FLOW_GLIDE = new THREE.Vector3(0, -0.34, -1).normalize(), FLOW_DIVE = new THREE.Vector3(0, 0.93, -0.36).normalize();
 let birdMesh = null;
 const _w = new THREE.Vector3(), _u1 = new THREE.Vector3(), _u2 = new THREE.Vector3(), _c0 = new THREE.Vector3(), _pg = new THREE.Vector3(), _pd = new THREE.Vector3(),
       _dir = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _sq = new THREE.Quaternion(), _sm = new THREE.Matrix4(), _ss = new THREE.Vector3();
