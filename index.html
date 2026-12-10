@@ -452,11 +452,12 @@ const PALETTES = [
   }
 ];
 
-// Ultra-fine living-ascii 5x7 detail levels (in CSS px per cell)
+// Detail levels: native 1:1 device-pixel Micro (5x7 physical px on Retina!) up to Bold
 const DETAIL_MODES = [
-  { label: 'Ultra', w: 4, h: 6 },
-  { label: 'Fine',  w: 5, h: 7 },
-  { label: 'Bold',  w: 8, h: 11 }
+  { label: 'Micro', w: 5, h: 7, native: true },   // 1:1 physical device px (~2.5x3.5 CSS px on Retina, ~150k cells!)
+  { label: 'Ultra', w: 3.5, h: 5, native: false }, // 7x10 device px on Retina
+  { label: 'Fine',  w: 5, h: 7, native: false },   // 10x14 device px on Retina
+  { label: 'Bold',  w: 8, h: 11, native: false }   // 16x22 device px on Retina
 ];
 const COLOR_MODES = [
   { id: 1, label: '+Accents', desc: '2-Tone + 3 Accents' },
@@ -467,7 +468,7 @@ const COLOR_MODES = [
 const asciiState = {
   palIdx: 0,     // Default: Riso Paper (Light)
   modeIdx: 0,    // Default: +Accents (2-tone base + 3 curated accents)
-  cellIdx: 1,    // Default: Fine (5x7 living-ascii high-detail cells)
+  cellIdx: 0,    // Default: Micro (native 1:1 5x7 device-pixel living-ascii engraving!)
   enabled: true
 };
 
@@ -544,6 +545,7 @@ function buildLivingAsciiAtlas(){
   glyphs.push(BITMAP_5X7['~'], BITMAP_5X7['≈'], BITMAP_5X7['✦']);
 
   const count = glyphs.length;
+  const covers = glyphs.map((g) => countLit(g) / (BM_W * BM_H));
   const W = BM_W * count;
   const data = new Uint8Array(W * BM_H * 4);
   for (let gi = 0; gi < count; gi++){
@@ -562,7 +564,7 @@ function buildLivingAsciiAtlas(){
   tex.generateMipmaps = false;
   tex.flipY = false;
   tex.needsUpdate = true;
-  return { tex, count, strokeBase: RAMP_KEYS.length };
+  return { tex, count, strokeBase: RAMP_KEYS.length, covers };
 }
 
 let composer = null, bloom = null, asciiPass = null;
@@ -595,6 +597,8 @@ function buildComposer(){
       uGlyphs: { value: null },
       uGlyphCount: { value: LIVING_ATLAS.count },
       uStrokeBase: { value: LIVING_ATLAS.strokeBase },
+      uCover: { value: LIVING_ATLAS.covers },
+      uGridStep: { value: 1.0 },
       uRes: { value: new THREE.Vector2(1, 1) },
       uCell: { value: new THREE.Vector2(5, 7) },
       uTime: { value: 0 },
@@ -629,6 +633,8 @@ function buildComposer(){
       uniform sampler2D uGlyphs;
       uniform float uGlyphCount;
       uniform float uStrokeBase;
+      uniform float uCover[45];
+      uniform float uGridStep;
       uniform vec2 uRes;
       uniform vec2 uCell;
       uniform float uTime;
@@ -724,8 +730,9 @@ function buildComposer(){
         vec2 localUv = localPx / uCell;
         vec2 cellNorm = (cell + 0.5) * uCell / uRes;
 
-        // Ultra-subtle drafting-paper / blueprint hairline grid
-        float gridLine = max(step(localPx.x, 1.0), step(localPx.y, 1.0));
+        // Ultra-subtle drafting-paper / blueprint hairline grid (scales up cleanly at Micro resolution so paper stays airy)
+        vec2 gridPx = mod(px, uCell * uGridStep);
+        float gridLine = max(step(gridPx.x, 1.0), step(gridPx.y, 1.0));
 
         vec3 avgCol, rawCol;
         float cov, maxLum;
@@ -803,6 +810,7 @@ function buildComposer(){
           }
 
           float gMask = sampleGlyph(glyphIdx, localUv);
+          float gCover = uCover[int(clamp(glyphIdx + 0.5, 0.0, 44.0))];
 
           // ---- Color System: 2-Tone base vs +Accents (2-3 curated accents) vs Chroma ----
           vec3 toneInk;
@@ -841,9 +849,11 @@ function buildComposer(){
             washTint = mix(uTileCol, vivid * (uIsLight > 0.5 ? 0.85 : 0.45), 0.38);
           }
 
-          // Energy-balanced cell wash behind the crisp 5x7 glyph (delicate riso/watercolor wash on light paper, luminous tile on dark)
-          float washOp = cov * (uIsLight > 0.5 ? (0.07 + 0.17 * glyphTone) : (0.14 + 0.24 * shadeRaw));
-          float glyphOp = gMask * (cov > 0.035 ? (0.86 + 0.14 * glyphTone) : bloomEnergy * 0.62);
+          // Coverage-compensated cell wash behind the crisp 5x7 glyph (like living-ascii's per-cell energy balance)
+          // Lighter glyphs get a touch more wash, heavier glyphs let paper/backdrop breathe cleanly
+          float coverComp = clamp(1.0 - gCover * 0.65, 0.35, 1.0);
+          float washOp = cov * coverComp * (uIsLight > 0.5 ? (0.09 + 0.22 * glyphTone) : (0.16 + 0.28 * shadeRaw));
+          float glyphOp = gMask * (cov > 0.035 ? (0.88 + 0.12 * glyphTone) : bloomEnergy * 0.62);
 
           vec3 baseBg = mix(uBg, uBgDeep, uUnder * 0.7);
           vec3 cellBg = mix(baseBg, washTint, clamp(washOp, 0.0, 0.62));
@@ -1667,11 +1677,15 @@ const palButtons = PALETTES.map((p, i) => {
 function updateCellUniform(){
   const dpr = renderer.getPixelRatio();
   const mode = DETAIL_MODES[asciiState.cellIdx];
-  const cw = Math.max(4, Math.round(mode.w * dpr));
-  const ch = Math.max(6, Math.round(mode.h * dpr));
+  const cw = mode.native ? mode.w : Math.max(5, Math.round(mode.w * dpr));
+  const ch = mode.native ? mode.h : Math.max(7, Math.round(mode.h * dpr));
   asciiPass.uniforms.uCell.value.set(cw, ch);
+  // Keep drafting grid subtle and airy at native 5x7 Micro scale (every 4 cells instead of every 5px)
+  asciiPass.uniforms.uGridStep.value = mode.native ? 4.0 : (mode.w < 4.5 ? 2.0 : 1.0);
   btnCell.textContent = mode.label;
-  btnCell.title = `Detail: ${mode.label} (${mode.w}×${mode.h}px cells) — press G to cycle`;
+  btnCell.title = mode.native
+    ? `Detail: ${mode.label} (native 1:1 ${cw}×${ch} device px) — press G to cycle`
+    : `Detail: ${mode.label} (${mode.w}×${mode.h} CSS px) — press G to cycle`;
 }
 
 function updateHudLabel(){
