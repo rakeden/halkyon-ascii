@@ -880,8 +880,9 @@ function buildComposer(){
         float maxC = max(refC.r, max(refC.g, refC.b));
         float minC = min(refC.r, min(refC.g, refC.b));
         float sat = (maxC - minC) / max(maxC, 0.001);
+        float rNorm = (refC.r - refC.b) / max(maxC, 0.025);
         covOut = cv;
-        return smoothstep(0.02, 0.21, refC.r - refC.b) * smoothstep(0.08, 0.40, sat) * smoothstep(0.035, 0.3, cv);
+        return smoothstep(0.10, 0.45, rNorm) * smoothstep(0.10, 0.38, sat) * smoothstep(0.035, 0.3, cv);
       }
       float probeField(vec2 uv){
         uv = clamp(uv, vec2(0.001), vec2(0.999));
@@ -958,22 +959,23 @@ function buildComposer(){
 
         // --- 1) Foreground 3D Geometry Cell ---
         if (cov > 0.035 || bloomEnergy > 0.14){
-          float lumLift = pow(clamp(lum * 1.15, 0.0, 1.0), 0.85);
-          float shadeRaw = clamp(lumLift * 0.82 + cov * 0.10 + localContrast * 0.45, 0.04, 1.0);
+          // Sculptural S-curve shading: preserve deep core shadows & crisp sunlit facets
+          float lumLift = pow(clamp(lum * 1.08, 0.0, 1.0), 1.28);
+          float shadeRaw = clamp(lumLift * 0.92 + cov * 0.04 + localContrast * 0.68, 0.02, 1.0);
 
           // Smoothly transition Light paper into luminous dark-water ASCII as the kingfisher plunges deeper!
           float waterDark = uIsLight * smoothstep(0.06, 0.34, uUnder);
           float effLight = uIsLight * (1.0 - waterDark);
 
-          // On Light paper (Riso / Botanical): dark shadows carry heavy dense ink,
-          // sunlit facets thin out to fine stipple, while edges/splashes/thin droplets stay crisp!
-          float lightPrintTone = clamp(1.02 - shadeRaw * 0.78 + smoothstep(0.18, 0.85, gradEnergy) * 0.28, 0.12, 0.98);
+          // On Light paper (Riso / Botanical): deep shadows carry heavy dense ink,
+          // sunlit facets open up to airy stipple, while edges/splashes/thin droplets stay crisp!
+          float lightPrintTone = clamp(1.06 - shadeRaw * 1.02 + smoothstep(0.14, 0.78, gradEnergy) * 0.24, 0.06, 0.99);
           if (effLight > 0.3 && cov < 0.78 && lum > 0.45){
             lightPrintTone = max(lightPrintTone, 0.42 + smoothstep(0.45, 0.95, lum) * 0.34);
           }
 
           float glyphTone = mix(shadeRaw, lightPrintTone, effLight);
-          float dithered = clamp(glyphTone + bayer4(cell) * 0.075, 0.04, 0.99);
+          float dithered = clamp(glyphTone + bayer4(cell) * 0.085, 0.03, 0.99);
 
           // Choose between 8-angle x 4-weight directional flow strokes (living-ascii) and 5x7 ASCII density ramp
           float flowConf = coh * smoothstep(0.06, 0.34, gradEnergy);
@@ -981,7 +983,7 @@ function buildComposer(){
           if (cov <= 0.035){
             glyphIdx = bloomEnergy > 0.48 ? 44.0 : (bloomEnergy > 0.25 ? 2.0 : 1.0);
           } else if (flowConf > 0.28){
-            float wIdx = dithered < 0.24 ? 0.0 : (dithered < 0.50 ? 1.0 : (dithered < 0.76 ? 2.0 : 3.0));
+            float wIdx = dithered < 0.22 ? 0.0 : (dithered < 0.48 ? 1.0 : (dithered < 0.74 ? 2.0 : 3.0));
             glyphIdx = uStrokeBase + wIdx * 8.0 + angleBin;
           } else {
             glyphIdx = clamp(floor(1.0 + dithered * 8.99), 1.0, 9.0);
@@ -991,17 +993,17 @@ function buildComposer(){
           float gCover = uCover[int(clamp(glyphIdx + 0.5, 0.0, 44.0))];
 
           // ---- Color System: 2-Tone base vs +Accents (2-3 curated accents) vs Chroma ----
-          vec3 lightInk = mix(uShadowCol, uInkCol, smoothstep(0.15, 0.62, lightPrintTone));
-          lightInk = mix(lightInk, uHiCol, smoothstep(0.72, 0.96, lightPrintTone));
+          vec3 lightInk = mix(uShadowCol, uInkCol, smoothstep(0.12, 0.56, lightPrintTone));
+          lightInk = mix(lightInk, uHiCol, smoothstep(0.62, 0.94, lightPrintTone));
           vec3 darkInk = mix(uShadowCol, uInkCol, smoothstep(0.08, 0.58, shadeRaw));
           darkInk = mix(darkInk, uHiCol, smoothstep(0.68, 0.96, shadeRaw));
           // Luminous ice-cyan/cream ink for light themes once submerged in deep dark water
-          vec3 deepWaterInk = mix(vec3(0.28, 0.62, 0.96), vec3(0.86, 0.94, 1.0), smoothstep(0.08, 0.62, shadeRaw));
+          vec3 deepWaterInk = mix(vec3(0.20, 0.52, 0.88), vec3(0.86, 0.94, 1.0), smoothstep(0.08, 0.62, shadeRaw));
           deepWaterInk = mix(deepWaterInk, vec3(0.99, 0.98, 0.94), smoothstep(0.70, 0.96, shadeRaw));
           vec3 toneInk = (uIsLight > 0.5) ? mix(lightInk, deepWaterInk, waterDark) : darkInk;
 
           vec3 finalInk = toneInk;
-          vec3 washTint = mix(uTileCol, vec3(0.08, 0.30, 0.68), waterDark);
+          vec3 washTint = mix(uTileCol, vec3(0.06, 0.24, 0.58), waterDark);
 
           if (uColorMode > 0.5 && uColorMode < 1.5){
             vec3 refC = mix(avgCol, rawCol, 0.52);
@@ -1009,37 +1011,49 @@ function buildComposer(){
             float minC = min(refC.r, min(refC.g, refC.b));
             float sat = (maxC - minC) / max(maxC, 0.001);
 
-            float warmCue = smoothstep(0.02, 0.21, refC.r - refC.b) * smoothstep(0.08, 0.40, sat);
+            float normBase = max(maxC, 0.025);
+            float warmCue = smoothstep(0.10, 0.45, (refC.r - refC.b) / normBase) * smoothstep(0.10, 0.38, sat);
             if (uFxMisreg > 0.5 && (misOff.x != 0.0 || misOff.y != 0.0)){ float sc; warmCue = warmCueAt(cell + misOff, sc); }
-            float coolCue = smoothstep(0.015, 0.18, (refC.b * 0.72 + refC.g * 0.48) - refC.r) * smoothstep(0.06, 0.36, sat);
+            float coolCue = smoothstep(0.08, 0.42, ((refC.b * 0.72 + refC.g * 0.48) - refC.r) / normBase) * smoothstep(0.08, 0.35, sat);
             float popCue  = smoothstep(0.76, 1.02, lumLift) * (1.0 - warmCue * 0.5) * (1.0 - coolCue * 0.85);
 
             vec3 effCool = mix(uAccentCool, vec3(0.38, 0.90, 1.0), waterDark);
             vec3 effWarm = mix(uAccentWarm, vec3(1.0, 0.45, 0.22), waterDark);
             vec3 effPop  = mix(uAccentPop,  vec3(1.0, 0.95, 0.78), waterDark);
 
-            float coolW = (effLight > 0.5) ? 0.94 : 0.82;
-            float warmW = (effLight > 0.5) ? 0.98 : 0.94;
-            finalInk = mix(finalInk, effCool, coolCue * coolW);
-            finalInk = mix(finalInk, effWarm, warmCue * warmW);
+            // Modulate accent colors with 3D shading so shadows deepen instead of staying flat!
+            float lightDeep = smoothstep(0.44, 0.95, lightPrintTone);
+            float darkLit = 0.44 + 0.56 * smoothstep(0.05, 0.76, shadeRaw);
+            vec3 shadedCoolLight = mix(effCool, uHiCol, lightDeep * 0.84);
+            vec3 warmDeepCol = mix(uHiCol, vec3(0.58, 0.05, 0.02), 0.72);
+            vec3 shadedWarmLight = mix(effWarm, warmDeepCol, lightDeep * 0.72);
+            vec3 shadedCool = mix(effCool * darkLit, shadedCoolLight, effLight);
+            vec3 shadedWarm = mix(effWarm * (0.48 + 0.52 * smoothstep(0.05, 0.74, shadeRaw)), shadedWarmLight, effLight);
+
+            float coolW = (effLight > 0.5) ? 0.92 : 0.82;
+            float warmW = (effLight > 0.5) ? 0.96 : 0.94;
+            finalInk = mix(finalInk, shadedCool, coolCue * coolW);
+            finalInk = mix(finalInk, shadedWarm, warmCue * warmW);
             finalInk = mix(finalInk, effPop,  popCue  * (effLight > 0.5 ? 0.45 : 0.82));
 
             if (effLight > 0.2){
-              finalInk = mix(finalInk, uHiCol, smoothstep(0.84, 1.0, glyphTone) * 0.52 * effLight);
+              finalInk = mix(finalInk, uHiCol, smoothstep(0.76, 0.99, glyphTone) * 0.64 * effLight * (1.0 - warmCue * 0.62));
             }
 
-            washTint = mix(washTint, effCool, coolCue * mix(0.34, 0.74, effLight));
-            washTint = mix(washTint, effWarm, warmCue * mix(0.42, 0.76, effLight));
+            vec3 coolWash = mix(effCool, uInkCol, lightDeep * 0.65 * effLight);
+            vec3 warmWash = mix(effWarm, warmDeepCol, lightDeep * 0.42 * effLight);
+            washTint = mix(washTint, coolWash, coolCue * mix(0.34, 0.76, effLight));
+            washTint = mix(washTint, warmWash, warmCue * mix(0.42, 0.76, effLight));
           } else if (uColorMode >= 1.5){
             vec3 vivid = avgCol / max(0.07, max(avgCol.r, max(avgCol.g, avgCol.b)));
-            finalInk = mix(toneInk, vivid * (effLight > 0.5 ? 0.72 : 1.0), 0.86);
-            washTint = mix(washTint, vivid * (effLight > 0.5 ? 0.88 : 0.48), 0.48);
+            finalInk = mix(toneInk, vivid * (effLight > 0.5 ? (0.84 - 0.48 * smoothstep(0.4, 0.95, lightPrintTone)) : (0.35 + 0.65 * shadeRaw)), 0.86);
+            washTint = mix(washTint, vivid * (effLight > 0.5 ? 0.82 : 0.42), 0.48);
           }
 
-          // Coverage-compensated cell wash behind the crisp 5x7 glyph
-          float coverComp = clamp(1.0 - gCover * 0.58, 0.42, 1.0);
-          float washOp = cov * coverComp * (effLight > 0.5 ? (0.16 + 0.30 * glyphTone) : (0.18 + 0.30 * shadeRaw));
-          float glyphOp = gMask * (cov > 0.035 ? (0.90 + 0.10 * glyphTone) : bloomEnergy * 0.65);
+          // Coverage-compensated cell wash: airy on sunlit facets, deeper & richer in shadows
+          float coverComp = clamp(1.0 - gCover * 0.54, 0.44, 1.0);
+          float washOp = cov * coverComp * (effLight > 0.5 ? (0.05 + 0.56 * smoothstep(0.14, 0.92, glyphTone)) : (0.14 + 0.36 * shadeRaw));
+          float glyphOp = gMask * (cov > 0.035 ? (effLight > 0.5 ? (0.68 + 0.32 * smoothstep(0.12, 0.82, glyphTone)) : (0.86 + 0.14 * shadeRaw)) : bloomEnergy * 0.65);
 
           vec3 shallowDeepBg = clamp(uBgDeep * 2.2 + vec3(0.03, 0.08, 0.14), 0.0, 1.0);
           vec3 waterBg = mix(shallowDeepBg, uBgDeep, smoothstep(0.10, 0.95, uUnder));
@@ -1059,26 +1073,11 @@ function buildComposer(){
           return;
         }
 
-        // --- 2) Empty Background Cell: clean paper backdrop + procedural ASCII caustics + exit starburst ---
+        // --- 2) Empty Background Cell: clean paper/water backdrop + dive specks + exit starburst ---
         vec3 ambCol = uInkCol;
         float ambAlpha = 0.0;
 
-        if (uUnder > 0.02){
-          float wave = sin(cell.x * 0.11 + uTime * 1.4 + sin(cell.y * 0.16 - uTime * 0.9) * 1.8)
-                     * cos(cell.y * 0.13 - uTime * 0.8 + cell.x * 0.04);
-          float band = smoothstep(0.66, 0.96, wave);
-          if (band > 0.05){
-            float wGlyph = band > 0.65 ? 43.0 : (band > 0.30 ? 42.0 : 1.0);
-            float ga = sampleGlyph(wGlyph, localUv) * band * uUnder * 0.36;
-            if (ga > 0.02){
-              vec3 wCol = (uIsLight > 0.5)
-                ? mix(uAccentCool, vec3(0.45, 0.84, 1.0), smoothstep(0.15, 0.55, uUnder))
-                : ((uColorMode > 0.5) ? mix(uInkCol, uAccentCool, 0.65) : uInkCol);
-              ambCol = wCol;
-              ambAlpha = max(ambAlpha, ga);
-            }
-          }
-        } else {
+        if (uUnder <= 0.02){
           float rnd = hash21(cell + floor(vec2(0.0, uTime * (0.22 + uDive * 4.5))));
           if (rnd > 0.9968){
             // Vertical dive streak (weight 1, angle bin 4 = 90 deg) or subtle floating dot
@@ -1143,10 +1142,10 @@ const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 50);
 buildComposer();
 camera.position.set(0.9, 0.35, 1.9);
 
-const key = new THREE.DirectionalLight(0xe4f4ff, 2.8); key.position.set(-2.2, 3.2, 2.2); scene.add(key);
-const sky = new THREE.HemisphereLight(0x9be2f0, 0x102030, 0.72); scene.add(sky);
-const rim = new THREE.DirectionalLight(0xffa463, 2.5); rim.position.set(2.6, 1.6, -2.8); scene.add(rim);
-const under = new THREE.DirectionalLight(0x35c9bd, 0.85); under.position.set(0, -3, 1); scene.add(under);
+const key = new THREE.DirectionalLight(0xeef7ff, 3.4); key.position.set(-2.4, 3.8, 2.0); scene.add(key);
+const sky = new THREE.HemisphereLight(0x9be2f0, 0x050b16, 0.30); scene.add(sky);
+const rim = new THREE.DirectionalLight(0xffa463, 1.75); rim.position.set(2.8, 1.8, -2.8); scene.add(rim);
+const under = new THREE.DirectionalLight(0x35c9bd, 0.22); under.position.set(0, -3, 1); scene.add(under);
 
 const controls = new OrbitControls(camera, canvas);
 window.__halkyon = { camera, controls };
@@ -1251,7 +1250,7 @@ if (!data) fail(new Error('model.js missing'));
 else {
   const map = new THREE.TextureLoader().load(data.tex.base);
   map.flipY = false; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-  const material = new THREE.MeshStandardMaterial({ map, roughness: 0.82, metalness: 0, flatShading: true, envMapIntensity: 0.65 });
+  const material = new THREE.MeshStandardMaterial({ map, roughness: 0.86, metalness: 0, flatShading: true, envMapIntensity: 0.18 });
   new GLTFLoader().parse(b64ToBuffer(data.glb), '', (gltf) => {
     let src = null;
     gltf.scene.traverse((o) => { if (o.isMesh && !src) src = o; });
@@ -1926,7 +1925,7 @@ function updateWater(dt, t){
   deepEl.style.opacity = waterFade.toFixed(3);
   document.documentElement.style.setProperty('--submerged', waterFade.toFixed(3));
   document.documentElement.style.setProperty('--under', depthFrac.toFixed(3));
-  rim.intensity = 1.9 - depthFrac * 0.85; key.intensity = 2.7 - depthFrac * 0.35;
+  rim.intensity = 1.75 - depthFrac * 0.75; key.intensity = 3.4 - depthFrac * 0.55;
   surface.visible = w > 0.02 && w < 0.98;
   surface.position.set(0, surfY, 0); surface.rotation.y = t * 0.04;
   const exiting = storyT >= T_EXIT && T_EXIT > 0;
