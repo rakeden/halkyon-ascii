@@ -61,20 +61,37 @@ body{
 }
 .phase{
   position:fixed;inset:0;z-index:1;display:grid;place-items:center;overflow:hidden;pointer-events:none;
+  padding-bottom:8vh;
+  perspective:1100px;
 }
 .phase span{
   grid-area:1/1;
   font-family:Anton,"Arial Narrow",Impact,sans-serif;
-  font-size:clamp(96px,27vw,560px);
+  font-size:clamp(104px,28vw,580px);
   line-height:.8;letter-spacing:-.01em;text-transform:uppercase;
-  color:transparent;-webkit-text-stroke:1px color-mix(in srgb, var(--word-stroke) calc((1 - var(--submerged)) * 100%), rgba(160,215,255,.15) calc(var(--submerged) * 100%));
-  opacity:0;transform:translateY(8%) scale(1.04);
-  transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1);
+  color:color-mix(in srgb, color-mix(in srgb, var(--text) 7.5%, transparent) calc((1 - var(--submerged)) * 100%), rgba(135,222,245,.09) calc(var(--submerged) * 100%));
+  -webkit-text-stroke:2px color-mix(in srgb, color-mix(in srgb, var(--text) 24%, transparent) calc((1 - var(--submerged)) * 100%), rgba(145,226,250,.30) calc(var(--submerged) * 100%));
+  opacity:0;
+  transform:translate3d(0,0,-240px) scale(.74);
+  filter:blur(10px);
+  will-change:transform,opacity,filter;
+  transition:opacity .52s cubic-bezier(.4,0,.7,.2),transform .68s cubic-bezier(.4,0,.6,1),filter .58s ease;
   white-space:nowrap;
 }
-.phase span.on{opacity:1;transform:none}
-.phase span[data-phase="dive"]{-webkit-text-stroke-color:var(--word-hot-stroke)}
-@media (prefers-reduced-motion:reduce){.phase span{transition:none;transform:none}}
+.phase span.on{
+  opacity:1;
+  transform:translate3d(0,0,0) scale(1);
+  filter:blur(0px);
+  transition:opacity .72s cubic-bezier(.16,.84,.24,1) .14s,transform .95s cubic-bezier(.16,.84,.24,1) .14s,filter .82s cubic-bezier(.16,.84,.24,1) .14s;
+}
+html:not(.revealed) .phase span.on{
+  opacity:0;transform:translate3d(0,0,-240px) scale(.74);filter:blur(10px);
+}
+.phase span[data-phase="dive"]{
+  color:color-mix(in srgb, var(--accent) 9%, transparent);
+  -webkit-text-stroke-color:color-mix(in srgb, var(--accent) 34%, transparent);
+}
+@media (prefers-reduced-motion:reduce){.phase span,.phase span.on,html:not(.revealed) .phase span.on{transition:none;transform:none;filter:none}}
 
 #stage{position:fixed;inset:0;z-index:2;width:100%;height:100%;display:block;pointer-events:none}
 
@@ -122,45 +139,51 @@ main{position:relative;z-index:4}
 .hud .bar-t{position:relative;width:120px;height:1px;align-self:center;background:rgba(242,246,252,.35)}
 .hud .bar-t span{position:absolute;left:0;top:-1px;height:3px;width:0;background:#ffffff}
 
-.chapter{position:relative;display:flex;align-items:flex-start;padding:0 clamp(18px,5vw,88px)}
+.chapter{position:relative;display:flex;align-items:flex-start;padding:0 clamp(18px,4vw,56px)}
 .chapter.right{justify-content:flex-end}
 .copy{
+  --lt-top:clamp(370px, 60vh, calc(100vh - 280px));
   --c-text:color-mix(in srgb, var(--text) calc((1 - var(--submerged)) * 100%), var(--water-text) calc(var(--submerged) * 100%));
   --c-muted:color-mix(in srgb, var(--muted) calc((1 - var(--submerged)) * 100%), var(--water-muted) calc(var(--submerged) * 100%));
   --c-teal:color-mix(in srgb, var(--teal) calc((1 - var(--submerged)) * 100%), var(--water-teal) calc(var(--submerged) * 100%));
-  --c-line:color-mix(in srgb, var(--line) calc((1 - var(--submerged)) * 100%), rgba(220,238,255,.22) calc(var(--submerged) * 100%));
-  position:sticky;top:max(120px,calc(50vh - 300px));width:min(470px,100%);margin:120px 0 36vh;display:flex;flex-direction:column;gap:22px;
+  --c-line:color-mix(in srgb, var(--line) calc((1 - var(--submerged)) * 100%), rgba(220,238,255,.26) calc(var(--submerged) * 100%));
+  position:sticky;top:var(--lt-top);width:min(390px,100%);margin:15vh 0 18vh;
+  display:flex;flex-direction:column;gap:12px;
   color:var(--c-text);
+  text-shadow:0 2px 18px rgba(1,10,24,calc(var(--submerged) * .48));
 }
-.copy h1 + *,.copy h2 + *{margin-top:4px}
-.copy::before{
-  content:"";position:absolute;inset:-64px -84px;z-index:-1;
-  background:radial-gradient(closest-side,var(--copy-veil),var(--copy-veil-mid) 62%,var(--copy-veil-0));
-  opacity:calc(1 - var(--submerged));
-  pointer-events:none;
+.chapter:first-of-type .copy{margin-top:var(--lt-top)}
+.chapter:last-of-type .copy{margin-bottom:14vh}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--c-muted);
 }
-.chapter.right .copy{margin-right:clamp(0px,3vw,40px)}
-.chapter:last-of-type .copy{margin-bottom:6vh}
-h1,h2{margin:0;font-family:var(--display);font-weight:400;line-height:1;letter-spacing:-.01em;text-wrap:balance;color:var(--c-text)}
-h1{font-size:clamp(52px,6.4vw,92px)}
-h2{font-size:clamp(42px,5vw,68px)}
+.eyebrow::before{
+  content:"";width:6px;height:6px;border-radius:50%;
+  background:var(--accent);flex-shrink:0;
+}
+h1,h2{margin:0;font-family:var(--display);font-weight:400;line-height:1.02;letter-spacing:-.012em;text-wrap:balance;color:var(--c-text)}
+h1{font-size:clamp(42px,4.8vw,64px)}
+h2{font-size:clamp(36px,4vw,54px)}
 h1 em,h2 em{font-style:normal;color:var(--c-teal)}
-.copy p{margin:0;font-size:16px;line-height:1.7;color:var(--c-muted);text-wrap:pretty;max-width:42ch}
-.copy p.lead{font-size:18px;color:var(--c-text)}
-.actions{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding-top:4px}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--accent);color:var(--cta-text);font-weight:600;text-decoration:none;transition:filter .2s}
+.copy p{margin:0;font-size:14.5px;line-height:1.55;color:var(--c-muted);text-wrap:pretty;max-width:36ch}
+.copy p.lead{font-size:15px;color:var(--c-muted)}
+.actions{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;padding-top:4px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;background:var(--accent);color:var(--cta-text);font:600 13.5px var(--body);text-decoration:none;transition:filter .2s;box-shadow:0 4px 16px rgba(0,0,0,.14)}
 .btn:hover{filter:brightness(1.08)}
-.steps,.services,.cases{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
-.steps li{display:grid;grid-template-columns:44px 1fr;align-items:baseline;padding-top:14px;border-top:1px solid var(--c-line)}
-.steps b,.services b{font-size:18px;font-weight:500;color:var(--c-text)}
-.num{font:500 12px var(--mono);color:var(--accent);padding-top:3px}
-.services li{display:flex;flex-direction:column;gap:4px;padding-top:14px;border-top:1px solid var(--c-line)}
-.cases li{display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid var(--c-line)}
-.case-meta{font-size:13px;font-weight:500;color:var(--c-teal)}
-.case-title{font-family:var(--display);font-size:24px;line-height:1.15;color:var(--c-text)}
+.steps,.cases{list-style:none;margin:2px 0 0;padding:2px 0 2px 14px;border-left:1.5px solid var(--c-line);display:flex;flex-direction:column;gap:7px}
+.steps li{display:grid;grid-template-columns:24px 1fr;align-items:baseline;gap:8px}
+.steps b{font-size:14px;font-weight:500;color:var(--c-text);line-height:1.35}
+.num{font:500 10.5px var(--mono);color:var(--accent);letter-spacing:.04em}
+.services{list-style:none;margin:2px 0 0;padding:2px 0 2px 14px;border-left:1.5px solid var(--c-line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.services li{font-size:14px;font-weight:500;color:var(--c-text);line-height:1.35}
+.cases li{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.case-meta{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c-teal);white-space:nowrap}
+.case-title{font-size:14px;font-weight:500;color:var(--c-text);text-align:right}
 .ph{color:var(--accent)}
-.contact{display:flex;flex-direction:column;gap:6px;padding-top:6px;font-size:15px;color:var(--c-muted)}
-.contact a{color:var(--c-text)}
+.contact{font:500 12.5px var(--mono);color:var(--c-muted);letter-spacing:.02em}
+.contact a{color:var(--c-text);text-decoration:none;border-bottom:1px solid var(--c-line)}
 
 footer{
   position:relative;z-index:4;
@@ -237,10 +260,9 @@ html{scrollbar-color:var(--line) var(--ink);scrollbar-width:thin;caret-color:var
   .top{padding-right:clamp(18px,4vw,56px)}
   .top nav,.top-cta{display:none}
   .rail{display:none}
-  .chapter,.chapter.right{justify-content:center;padding:0 14px}
-  .copy{position:relative;top:auto;margin:78vh 0 22vh;padding:0;gap:16px}
-  .copy::before{inset:-40px -14px;background:linear-gradient(var(--copy-veil-0),var(--copy-veil) 14%,var(--copy-veil) 86%,var(--copy-veil-0))}
-  .chapter:last-of-type .copy{margin-bottom:8vh}
+  .chapter,.chapter.right{justify-content:center;padding:0 18px}
+  .copy,.chapter:first-of-type .copy{position:relative;top:auto;margin:62vh 0 22vh;padding:0;gap:10px}
+  .chapter:last-of-type .copy{margin-bottom:14vh}
   .chapter.right .copy{margin-right:0}
   .phase span{font-size:clamp(80px,30vw,200px)}
   .dock{border-radius:16px;bottom:10px;padding:6px 8px;flex-wrap:wrap;justify-content:center}
@@ -250,9 +272,10 @@ html{scrollbar-color:var(--line) var(--ink);scrollbar-width:thin;caret-color:var
 #status{z-index:5;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);pointer-events:none}
 #status[hidden]{display:none}
 /* Synchronized starting-scene reveal (pure vertical settle, zero horizontal slide) */
-#watch .copy > *{opacity:0;transform:translateY(14px);transition:opacity .75s cubic-bezier(.2,.75,.2,1),transform .85s cubic-bezier(.2,.75,.2,1)}
-#watch .copy > :nth-child(2){transition-delay:.12s}
-#watch .copy > :nth-child(3){transition-delay:.22s}
+#watch .copy > *{opacity:0;transform:translateY(12px);transition:opacity .7s cubic-bezier(.2,.75,.2,1),transform .8s cubic-bezier(.2,.75,.2,1)}
+#watch .copy > :nth-child(2){transition-delay:.07s}
+#watch .copy > :nth-child(3){transition-delay:.14s}
+#watch .copy > :nth-child(4){transition-delay:.22s}
 html.revealed #watch .copy > *{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){#watch .copy > *{opacity:1;transform:none;transition:none}}
 </style>
@@ -303,41 +326,45 @@ html.revealed #watch .copy > *{opacity:1;transform:none}
 <main>
   <section class="chapter" id="watch" data-seg="perch" data-side="left">
     <div class="copy">
-      <h1>Calm hands for <em>messy problems.</em></h1>
-      <p class="lead">Forward deployed engineering and design by <span class="ph">[YOUR NAME]</span>.</p>
+      <span class="eyebrow">01 / Watch</span>
+      <h1>Calm hands.<br><em>Sharp aim.</em></h1>
+      <p class="lead">Engineering &amp; product design by <span class="ph">[YOUR NAME]</span>.</p>
       <div class="actions"><a class="btn" href="#calm">Start a project</a></div>
     </div>
   </section>
 
   <section class="chapter" id="dive" data-seg="dive" data-side="left">
     <div class="copy">
-      <h2>Watch first. <em>Then dive.</em></h2>
+      <span class="eyebrow">02 / Dive</span>
+      <h2>Study first. <em>Then strike.</em></h2>
       <ul class="steps">
-        <li><span class="num">01</span><b>Sit where the problem lives</b></li>
+        <li><span class="num">01</span><b>Embed where the problem lives</b></li>
         <li><span class="num">02</span><b>Prototype in days</b></li>
-        <li><span class="num">03</span><b>Design and build in one pair of hands</b></li>
+        <li><span class="num">03</span><b>Design &amp; ship in one pair of hands</b></li>
       </ul>
     </div>
   </section>
 
   <section class="chapter" id="catch" data-seg="catch" data-side="left">
     <div class="copy">
-      <h2>The <em>catch.</em></h2>
+      <span class="eyebrow">03 / Catch</span>
+      <h2>What gets <em>built.</em></h2>
       <ul class="services">
-        <li><b>AI workflows &amp; agents</b></li>
-        <li><b>Product &amp; UX design</b></li>
-        <li><b>Full-stack builds</b></li>
-        <li><b>Integrations &amp; data</b></li>
+        <li>AI workflows &amp; agents</li>
+        <li>Product &amp; UX</li>
+        <li>Full-stack builds</li>
+        <li>Integrations &amp; data</li>
       </ul>
     </div>
   </section>
 
   <section class="chapter" id="rise" data-seg="rise" data-side="left">
     <div class="copy">
-      <h2>The <em>result.</em></h2>
+      <span class="eyebrow">04 / Rise</span>
+      <h2>Proof in <em>flight.</em></h2>
       <ul class="cases">
         <li><span class="case-meta">Legal tech</span><span class="case-title"><span class="ph">[Project, result]</span></span></li>
-        <li><span class="case-meta">Automotive appraisal</span><span class="case-title"><span class="ph">[Project, result]</span></span></li>
+        <li><span class="case-meta">Automotive</span><span class="case-title"><span class="ph">[Project, result]</span></span></li>
         <li><span class="case-meta">Cycling</span><span class="case-title"><span class="ph">[Project, result]</span></span></li>
       </ul>
     </div>
@@ -345,9 +372,12 @@ html.revealed #watch .copy > *{opacity:1;transform:none}
 
   <section class="chapter" id="calm" data-seg="glide" data-side="left">
     <div class="copy">
+      <span class="eyebrow">05 / Calm</span>
       <h2>Then the water <em>goes quiet.</em></h2>
-      <div class="actions"><a class="btn" href="mailto:[YOUR EMAIL]">Start a project</a></div>
-      <div class="contact"><span><span class="ph">[YOUR EMAIL]</span></span></div>
+      <div class="actions">
+        <a class="btn" href="mailto:[YOUR EMAIL]">Start a project</a>
+        <span class="contact"><a href="mailto:[YOUR EMAIL]"><span class="ph">[YOUR EMAIL]</span></a></span>
+      </div>
     </div>
   </section>
 </main>
@@ -359,6 +389,7 @@ html.revealed #watch .copy > *{opacity:1;transform:none}
 
 <aside class="fxdock" id="fxdock" aria-label="Effect sketches">
   <span class="fx-title">FX LAB</span>
+  <button class="chip-btn" type="button" data-fx="camera" title="5-act cinematic camera choreography (dolly-zoom, underwater orbit, hero low-angle rise, wingman glide)">Camera</button>
   <button class="chip-btn" type="button" data-fx="flare" title="Multi-ghost anamorphic flare on Rise">Flare</button>
   <button class="chip-btn" type="button" data-fx="rays" title="Underwater sun shafts on Catch">Sun shafts</button>
   <button class="chip-btn" type="button" data-fx="misreg" title="Riso drum misregistration (pulses on impact, snap, exit)">Misregister</button>
@@ -2147,7 +2178,7 @@ const tl = window.Motion
   : { time: 0 };
 const chapters = [...document.querySelectorAll('.chapter')].map((el) => ({ el, seg: SEGMENTS.find((s) => s.id === el.dataset.seg), side: el.dataset.side }));
 const railLinks = [...document.querySelectorAll('.rail a')], words = [...document.querySelectorAll('.phase span')];
-let maxScroll = 1, targetD = 0, shownD = 0, shownSeg = '', scrollY0 = 0, _initialSeekT = null;
+let maxScroll = 1, targetD = 0, shownD = 0, shownSeg = '', shownWord = null, scrollY0 = 0, _initialSeekT = null;
 function layoutChapters(){
   const vh = innerHeight;
   for (const c of chapters){
@@ -2289,8 +2320,8 @@ applyPalette(0);
 applyColorMode(0);
 applyAsciiEnabled(true);
 
-// ---- FX LAB toggles (?fx=all | none | flare,rays,misreg,reeds,grain) ----
-const FX_KEYS = ['flare', 'rays', 'misreg', 'reeds', 'grain'];
+// ---- FX LAB toggles (?fx=all | none | camera,flare,rays,misreg,reeds,grain) ----
+const FX_KEYS = ['camera', 'flare', 'rays', 'misreg', 'reeds', 'grain'];
 const fxOn = Object.fromEntries(FX_KEYS.map((k) => [k, k !== 'grain']));
 {
   const q = new URLSearchParams(location.search).get('fx');
@@ -2339,6 +2370,101 @@ const _pv = new THREE.Vector3();
 
 let viewShift = 0, viewShiftTo = 0, viewLift = 0, viewShiftInit = false;
 let revealProgress = reduce ? 1 : 0;
+
+// ---- 5-Act Cinematic Camera Choreography (Watch -> Dive -> Catch -> Rise -> Calm) ----
+const CAM_STATIC = { az: Math.atan2(0.9, 1.9), el: Math.atan2(0.35, Math.hypot(0.9, 1.9)), dist: Math.hypot(0.9, 0.35, 1.9), fov: 32, roll: 0, tx: 0, ty: 0 };
+const CAM_KEYS = [
+  // Act 1 — Watch: intimate telephoto stillness, subtle eye-level upward angle
+  { t: 0.00, az: 0.42, el:  0.08, dist: 2.02, fov: 28, roll:  0.000, tx:  0.00, ty:  0.02 },
+  { t: 2.00, az: 0.42, el:  0.08, dist: 2.02, fov: 28, roll:  0.000, tx:  0.00, ty:  0.02 },
+  // Act 2 — Dive: lift-off pull-back -> Vertigo dolly-zoom (FOV 28->43, closer dist) + low-angle Dutch tilt
+  { t: 3.45, az: 0.48, el:  0.22, dist: 2.12, fov: 31, roll: -0.020, tx:  0.00, ty:  0.06 },
+  { t: 4.85, az: 0.36, el:  0.04, dist: 1.94, fov: 36, roll:  0.045, tx:  0.00, ty:  0.02 },
+  { t: 5.95, az: 0.28, el: -0.16, dist: 1.74, fov: 43, roll:  0.095, tx:  0.00, ty: -0.03 },
+  // Act 3 — Catch: calm snap on splash -> underwater tracking orbit -> crisp telephoto punch-in on fish strike -> banked J-turn
+  { t: 6.75, az: 0.44, el: -0.12, dist: 1.90, fov: 38, roll:  0.000, tx:  0.00, ty: -0.02 },
+  { t: 7.85, az: 0.82, el: -0.08, dist: 1.92, fov: 36, roll:  0.025, tx:  0.02, ty: -0.02 },
+  { t: 8.44, az: 0.90, el: -0.06, dist: 1.75, fov: 29, roll:  0.015, tx:  0.02, ty: -0.03 },
+  { t: 9.15, az: 0.62, el: -0.15, dist: 1.88, fov: 34, roll: -0.065, tx:  0.00, ty: -0.02 },
+  { t: 9.70, az: 0.34, el: -0.22, dist: 1.86, fov: 36, roll: -0.040, tx:  0.00, ty:  0.02 },
+  // Act 4 — Rise: hero low-angle breakthrough looking up -> intimate shake-off -> climbing pull-back
+  { t: 10.35, az: 0.24, el: -0.24, dist: 1.82, fov: 36, roll:  0.000, tx:  0.00, ty:  0.06 },
+  { t: 11.45, az: 0.38, el: -0.04, dist: 1.78, fov: 31, roll:  0.020, tx:  0.00, ty:  0.07 },
+  { t: 12.60, az: 0.46, el:  0.06, dist: 1.98, fov: 33, roll:  0.030, tx:  0.00, ty:  0.04 },
+  // Act 5 — Calm: wingman aerial tracking shot slightly ahead & below soaring bird
+  { t: 14.30, az: 0.54, el: -0.02, dist: 2.06, fov: 33, roll:  0.010, tx:  0.00, ty:  0.02 },
+  { t: 16.30, az: 0.56, el: -0.04, dist: 2.08, fov: 33, roll:  0.000, tx:  0.00, ty:  0.01 }
+];
+const _camCur = Object.assign({}, CAM_STATIC);
+const _camTarget = new THREE.Vector3();
+const _ptr = { x: 0, y: 0, sx: 0, sy: 0 };
+addEventListener('pointermove', (e) => {
+  _ptr.x = (e.clientX / Math.max(1, innerWidth) - 0.5) * 2;
+  _ptr.y = (e.clientY / Math.max(1, innerHeight) - 0.5) * 2;
+}, { passive: true });
+function sampleCam(T, out){
+  if (T <= CAM_KEYS[0].t) return Object.assign(out, CAM_KEYS[0]);
+  const last = CAM_KEYS[CAM_KEYS.length - 1];
+  if (T >= last.t) return Object.assign(out, last);
+  let i = 1;
+  while (i < CAM_KEYS.length - 1 && CAM_KEYS[i].t < T) i++;
+  const a = CAM_KEYS[i - 1], b = CAM_KEYS[i];
+  const u = EASE.inOutCubic(Math.min(1, Math.max(0, (T - a.t) / (b.t - a.t))));
+  out.az = a.az + (b.az - a.az) * u;
+  out.el = a.el + (b.el - a.el) * u;
+  out.dist = a.dist + (b.dist - a.dist) * u;
+  out.fov = a.fov + (b.fov - a.fov) * u;
+  out.roll = a.roll + (b.roll - a.roll) * u;
+  out.tx = a.tx + (b.tx - a.tx) * u;
+  out.ty = a.ty + (b.ty - a.ty) * u;
+  return out;
+}
+function applyCameraRig(t, dt, cFlapA){
+  const aspectScale = camera.aspect < 1 ? (1.0 / camera.aspect) * 0.96 : 1.0;
+  let az = CAM_STATIC.az, el = CAM_STATIC.el, dist = CAM_STATIC.dist, fov = CAM_STATIC.fov, roll = 0, tx = 0, ty = 0;
+  if (fxOn.camera && !reduce){
+    sampleCam(storyT, _camCur);
+    az = _camCur.az; el = _camCur.el; dist = _camCur.dist; fov = _camCur.fov; roll = _camCur.roll; tx = _camCur.tx; ty = _camCur.ty;
+    // Smooth pointer parallax (strongest on Watch & Calm so reeds & wingman view feel alive)
+    const pk = 1 - Math.exp(-dt * 4.5);
+    _ptr.sx += (_ptr.x - _ptr.sx) * pk;
+    _ptr.sy += (_ptr.y - _ptr.sy) * pk;
+    const ptrAmt = 0.35 + 0.65 * Math.max(cur.perch, sstep(13.8, 15.8, storyT));
+    az += -_ptr.sx * 0.085 * ptrAmt;
+    el += _ptr.sy * 0.048 * ptrAmt;
+    // Dive micro-buffeting at terminal speed
+    if (cur.dwind > 0.05){
+      const bf = cur.dwind * cur.dwind;
+      ty += Math.sin(t * 47.0) * 0.007 * bf;
+      tx += Math.cos(t * 39.0) * 0.006 * bf;
+      roll += Math.sin(t * 31.0) * 0.012 * bf;
+    }
+    // Underwater fish-strike camera impulse right at T_STRIKE (8.44s)
+    const strikeAge = storyT - (SEGMENTS[2].start + 2.14);
+    if (strikeAge > 0 && strikeAge < 0.45){
+      const imp = Math.exp(-strikeAge * 8.5) * Math.sin(strikeAge * 26.0);
+      ty += imp * 0.016;
+      fov -= Math.exp(-strikeAge * 6.0) * 2.4;
+    }
+    // Calm wingman aerial drift + coupled horizon bank on occasional maintenance wingbeats
+    const calmAmt = sstep(13.6, 15.6, storyT);
+    if (calmAmt > 0.01){
+      az += Math.sin(t * 0.55) * 0.032 * calmAmt;
+      el += Math.cos(t * 0.42) * 0.018 * calmAmt;
+      roll += (Math.sin(t * 0.38) * 0.012 - cFlapA * 0.045) * calmAmt;
+    }
+  }
+  const d = Math.max(1.65, dist * aspectScale);
+  const ce = Math.cos(el);
+  _camTarget.set(tx, ty, 0);
+  camera.position.set(tx + Math.sin(az) * ce * d, ty + Math.sin(el) * d, Math.cos(az) * ce * d);
+  camera.lookAt(_camTarget);
+  if (Math.abs(roll) > 1e-4) camera.rotateZ(roll);
+  if (Math.abs(camera.fov - fov) > 0.02){ camera.fov = fov; }
+  scene.fog.near = d + 0.25; scene.fog.far = d + 2.7;
+  camera.setViewOffset(innerWidth, innerHeight, -viewShift, viewLift, innerWidth, innerHeight);
+  camera.updateProjectionMatrix();
+}
 const hPhase = document.getElementById('h-phase'), hT = document.getElementById('h-t'), hBar = document.getElementById('h-bar'), hDepth = document.getElementById('h-depth');
 function resize(){
   const w = innerWidth, h = innerHeight, dpr = renderer.getPixelRatio();
@@ -2378,8 +2504,18 @@ renderer.setAnimationLoop(() => {
   const seg = SEGMENTS.find((x) => storyT < x.end) || SEGMENTS[SEGMENTS.length - 1];
   if (seg.id !== shownSeg){
     shownSeg = seg.id;
-    for (const w of words) w.classList.toggle('on', w.dataset.phase === seg.id);
     for (const a of railLinks) { if (a.dataset.seg === seg.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
+  }
+  // Sync background word to physical submersion: hold DIVE into splash, emerge CATCH only once submerged, and RISE right on breakthrough
+  let wordPhase = seg.id;
+  if (seg.id === 'catch'){
+    wordPhase = cur.water < 0.44 ? 'dive' : (cur.water < 0.68 ? '' : 'catch');
+  } else if (seg.id === 'rise' && cur.water >= 0.66){
+    wordPhase = 'catch';
+  }
+  if (wordPhase !== shownWord){
+    shownWord = wordPhase;
+    for (const w of words) w.classList.toggle('on', w.dataset.phase === wordPhase);
   }
   const PH = { perch: '01 Watch', dive: '02 Dive', catch: '03 Catch', rise: '04 Rise', glide: '05 Calm' };
   hPhase.textContent = PH[seg.id]; hT.textContent = storyT.toFixed(1).padStart(4, '0');
@@ -2498,7 +2634,8 @@ renderer.setAnimationLoop(() => {
     fish.scale.setScalar(Math.max(0.001, cur.fish));
     fish.userData.tail.rotation.y = reduce ? 0 : Math.sin(t * 22) * 0.6 * (0.35 + cur.wet);
   }
-  controls.update();
+  if (!controls.enabled) applyCameraRig(t, rawDt, cFlapA);
+  else controls.update();
 
   const u = asciiPass.uniforms;
   u.uTime.value = reduce ? 0 : ambient;
